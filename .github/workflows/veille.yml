@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Vérifier les stocks
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
