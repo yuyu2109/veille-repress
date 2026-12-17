@@ -1,7 +1,15 @@
 """Récap quotidien : vinyles EN STOCK des groupes de la collection, hors albums déjà
 possédés ou déjà surveillés par la veille express. Écrit recap.md et envoie une notif."""
 import hashlib, json, os, re, time
-from veille import norm, search, VINYL, notify
+from datetime import datetime, timezone
+from veille import norm, search, VINYL, notify, get_json
+
+NOUVEAUTE_JOURS = 30  # un album déjà possédé reste listé si la variante est en ligne depuis moins de 30 jours
+COLOR = re.compile(r"colou?r|splatter|marbl|clear|transparent|translucent|galaxy|picture|pearl|smoke|swirl|split|"
+                   r"cloudy|neon|glow|coke bottle|half|ripple|melt|eco mix|sunrise|liquid|"
+                   r"red|blue|green|yellow|orange|pink|purple|violet|white|silver|gold|bone|cream|teal|turquoise|grey|gray", re.I)
+FORMAT_WORDS = set("vinyl vinyle lp 2lp 2xlp 2x 12 inch 7 10 ltd limited edition colored coloured black standard "
+                   "deluxe exclusive version the a of and w with".split())
 
 REPO = os.environ.get("GITHUB_REPOSITORY", "yuyu2109/veille-repress")
 NOT_ALBUM = re.compile(r"\b(shirt|tee|hoodie|cd|cassette|tape|poster|patch|beanie|bundle|slipmat|hat|cap|zip|longsleeve|sweat)\b", re.I)
@@ -13,8 +21,36 @@ def h(a, t):
 
 def album_hashes(artist, title):
     """Empreintes de tous les bouts de titre (pour reconnaître un album possédé sans l'écrire en clair)."""
+    # On retire « Groupe - » / « GROUPE ‘ » en tête, sinon un album éponyme possédé masquerait tout le groupe
+    title = re.sub(r"(?i)^\s*" + re.escape(artist) + r"\s*[-–—‘'\":]+", " ", title)
     w = norm(re.sub(r"[(\[].*?[)\]]", " ", title)).split()
     return {h(artist, " ".join(w[i:j])) for i in range(len(w)) for j in range(i + 1, min(len(w), i + 9) + 1)}
+
+
+def is_colored(title):
+    t = re.sub(r"(?i)\bblack\b", "", title)
+    return bool(COLOR.search(t))
+
+
+def core(artist, title):
+    """Mots qui identifient l'album (sans le groupe, le format ni la couleur)."""
+    w = set(norm(title).split()) - set(norm(artist).split()) - FORMAT_WORDS
+    return {x for x in w if not COLOR.fullmatch(x)}
+
+
+def same_album(a, b):
+    if not a or not b:
+        return False
+    return len(a & b) / min(len(a), len(b)) >= 0.7
+
+
+def is_recent(store, handle):
+    try:
+        d = get_json(f"https://{store}/products/{handle}.js")
+        c = datetime.fromisoformat(d["created_at"])
+        return (datetime.now(timezone.utc) - c).days < NOUVEAUTE_JOURS
+    except Exception:
+        return False
 
 
 def is_artist(prod, artist):
@@ -49,16 +85,30 @@ def main():
                 if not VINYL.search(f"{t} {p.get('type', '')}") or NOT_ALBUM.search(t):
                     continue
                 hs = album_hashes(artist, t)
-                if hs & deja or hs & envies:
-                    continue
                 handle = p["url"].split("/products/")[1].split("?")[0]
+                if hs & envies:
+                    continue
+                recent = False
+                if hs & deja:
+                    if not is_recent(store, handle):
+                        continue  # album déjà possédé, quelle que soit la variante
+                    recent = True
                 found[f"{store}|{handle}"] = {"groupe": artist, "titre": t, "prix": p.get("price"),
-                                              "url": f"https://{store}/products/{handle}"}
+                                              "url": f"https://{store}/products/{handle}",
+                                              "couleur": is_colored(t), "core": sorted(core(artist, t)),
+                                              "possede": recent}
             time.sleep(0.3)
+
+    # Standard (noir) seulement s'il n'existe aucune variante colorée du même album en stock
+    for k in [k for k, v in found.items() if not v["couleur"]]:
+        v = found[k]
+        if any(o["couleur"] and o["groupe"] == v["groupe"] and same_album(set(o["core"]), set(v["core"]))
+               for o in found.values()):
+            del found[k]
 
     new = [k for k in found if old is not None and k not in old]
     lines = [f"# Récap vinyles du {time.strftime('%d/%m/%Y')}", "",
-             f"{len(found)} vinyle(s) en stock de tes groupes, hors albums que tu as déjà. 🆕 = nouveau depuis hier.", ""]
+             f"{len(found)} vinyle(s) en stock de tes groupes, hors albums que tu as déjà. 🆕 = nouveau depuis hier. 🔁 = album que tu as déjà, mais variante mise en ligne il y a moins de 30 jours. Noir/standard affiché seulement s'il n'y a pas de version couleur en stock.", ""]
     for artist in cfg["groupes"]:
         items = sorted((k, v) for k, v in found.items() if v["groupe"] == artist)
         if not items:
@@ -66,7 +116,8 @@ def main():
         lines.append(f"## {artist}")
         for k, v in items:
             shop = k.split("|")[0]
-            lines.append(f"- {'🆕 ' if k in new else ''}[{v['titre']}]({v['url']}) · {shop} · {v['prix']}")
+            tag = ("🆕 " if k in new else "") + ("🔁 " if v["possede"] else "")
+            lines.append(f"- {tag}[{v['titre']}]({v['url']}) · {shop} · {v['prix']}")
         lines.append("")
     if errors:
         lines += ["---", "Boutiques en erreur : " + ", ".join(sorted({e.split(':')[0] for e in errors}))]
