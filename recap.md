@@ -2,9 +2,17 @@
 
 111 vinyle(s) en stock de tes groupes, hors albums que tu as déjà. 🔁 = album que tu as déjà, mais variante mise en ligne il y a moins de 30 jours. Noir/standard affiché seulement s'il n'y a pas de version couleur en stock.
 
-## 🆕 Nouveautés depuis le dernier récap (0)
+## 🆕 Nouveautés depuis le dernier récap (2)
 
-Rien de nouveau aujourd'hui.
+- **Loathe** · [LOATHE ‘THE COLD SUN’ LP](https://shop.revolvermag.com/products/loathe-the-cold-sun-lp) · shop.revolvermag.com · 31.99
+- **Loathe** · [Loathe - The Cold Sun Black Vinyl](https://sharptonerecords.co/products/loathe-the-cold-sun-black-vinyl-2026) · sharptonerecords.co · 28.99
+
+<details><summary>Plus en stock depuis le dernier récap (2)</summary>
+
+- loathe-the-cold-sun-black-vinyl-pre-order · sharptonerecords.co
+- architects-hollow-crown-picture-vinyl · www.impericon.com
+
+</details>
 
 ---
 
@@ -36,7 +44,6 @@ Rien de nouveau aujourd'hui.
 - [ARCHITECTS ‘THE HERE AND NOW' LP (Limited, Picture Disc Vinyl)](https://shop.revolvermag.com/products/architects-the-here-and-now-lp-limited-picture-disc-vinyl) · shop.revolvermag.com · 39.99
 - [Architects - For Those That Wish To Exist At Abbey Road (Clear Yellow Purple](https://store.loudwire.com/products/architects-for-those-that-wish-to-exist-at-abbey-road-clear-yellow-purple) · store.loudwire.com · 32.39
 - [Daybreaker - Picture Vinyl](https://www.impericon.com/products/architects-daybreaker-picture-vinyl) · www.impericon.com · 27.99
-- [Hollow Crown - Picture Vinyl](https://www.impericon.com/products/architects-hollow-crown-picture-vinyl) · www.impericon.com · 29.99
 - [Ruin - Picture Vinyl](https://www.impericon.com/products/architects-ruin-picture-vinyl) · www.impericon.com · 29.99
 - [The Here And Now - Picture Vinyl](https://www.impericon.com/products/architects-the-here-and-now-picture-vinyl) · www.impericon.com · 29.99
 
@@ -116,7 +123,8 @@ Rien de nouveau aujourd'hui.
 - [Unshatter (Live in Sao Paulo) OST Ltd. Citrus Eco - Colored 2 Vinyl](https://www.impericon.com/products/unshatter-live-in-sao-paulo-ost-ltd-citrus-eco-colored-2-vinyl) · www.impericon.com · 47.99
 
 ## Loathe
-- [Loathe - The Cold Sun Black Vinyl](https://sharptonerecords.co/products/loathe-the-cold-sun-black-vinyl-pre-order) · sharptonerecords.co · 28.99
+- 🆕 [Loathe - The Cold Sun Black Vinyl](https://sharptonerecords.co/products/loathe-the-cold-sun-black-vinyl-2026) · sharptonerecords.co · 28.99
+- 🆕 [LOATHE ‘THE COLD SUN’ LP](https://shop.revolvermag.com/products/loathe-the-cold-sun-lp) · shop.revolvermag.com · 31.99
 - [The Cold Sun - Vinyl](https://www.impericon.com/products/loathe-the-cold-sun-vinyl) · www.impericon.com · 25.99
 
 ## Lorna Shore
