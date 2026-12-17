@@ -1,8 +1,8 @@
 """Récap quotidien : vinyles EN STOCK des groupes de la collection, hors albums déjà
-possédés ou déjà surveillés par la veille express. Écrit recap.md et envoie une notif."""
+possédés ou déjà surveillés par la veille express. Écrit docs/data.json (page web) et envoie une notif."""
 import hashlib, json, os, re, time
 from datetime import datetime, timezone
-from veille import norm, search, VINYL, notify, get_json, bigcartel, bandcamp
+from veille import norm, search, VINYL, notify, get_json, bigcartel
 
 OFFICIELS = {"silentplanetmerch.com", "architectsofficial.com", "lornashoreband.com"}
 LTD = re.compile(r"\bltd\b|limited|limitée|exclusive|numbered|only \d+", re.I)
@@ -137,23 +137,20 @@ def main():
 
     # Merch officiels Big Cartel (un seul groupe par boutique)
     wl = json.load(open("watchlist.json", encoding="utf-8"))
-    diag = []
-    officiels = [(s, g, bigcartel) for s, g in wl.get("bigcartel", {}).items()] + \
-                [(s, g, bandcamp) for s, g in wl.get("bandcamp", {}).items()]
+    officiels = [(s, g, bigcartel) for s, g in wl.get("bigcartel", {}).items()]
     for store, artist, lire in officiels:
         try:
             items = lire(store)
         except Exception as e:
             errors.append(f"{store}: {e}")
             continue
-        diag.append(f"{store}: {len(items)} vinyle(s) vu(s), {sum(1 for i in items if i[2])} en stock")
         for key, name, avail, price, url, *rest in items:
             if not avail or NOT_ALBUM.search(name):
                 continue
             hs = album_hashes(artist, name)
             if hs & envies or hs & deja:
                 continue
-            k = key if lire is bandcamp else "|".join(key.split("|")[:2])
+            k = "|".join(key.split("|")[:2])
             found[k] = {"groupe": artist, "titre": name, "prix": price, "url": url,
                         "couleur": is_colored(name), "core": sorted(core(artist, name)), "possede": False,
                         "image": rest[0] if rest else "", "officiel": True}
@@ -166,39 +163,8 @@ def main():
             del found[k]
 
     new = [k for k in found if old is not None and k not in old]
-    lines = [f"# Récap vinyles du {time.strftime('%d/%m/%Y')}", "",
-             f"{len(found)} vinyle(s) en stock de tes groupes, hors albums que tu as déjà. 🔁 = album que tu as déjà, mais variante mise en ligne il y a moins de 30 jours. Noir/standard affiché seulement s'il n'y a pas de version couleur en stock.", ""]
     gone = sorted(k for k in (old or []) if k not in found)
-    lines.append(f"## 🆕 Nouveautés depuis le dernier récap ({len(new)})")
-    lines.append("")
-    if new:
-        for k in sorted(new, key=lambda k: (found[k]["groupe"], found[k]["titre"])):
-            v = found[k]
-            lines.append(f"- **{v['groupe']}** · [{v['titre']}]({v['url']}) · {k.split('|')[0]} · {v['prix']}"
-                         + (" 🔁" if v["possede"] else ""))
-    else:
-        lines.append("Rien de nouveau aujourd'hui.")
-    lines.append("")
-    if gone:
-        lines.append(f"<details><summary>Plus en stock depuis le dernier récap ({len(gone)})</summary>\n")
-        lines += [f"- {g.split('|')[1]} · {g.split('|')[0]}" for g in gone]
-        lines += ["", "</details>", ""]
-    lines += ["---", "", "# Tout ce qui est en stock", ""]
-    for artist in cfg["groupes"]:
-        items = sorted((k, v) for k, v in found.items() if v["groupe"] == artist)
-        if not items:
-            continue
-        lines.append(f"## {artist}")
-        for k, v in items:
-            shop = k.split("|")[0]
-            tag = ("🆕 " if k in new else "") + ("🔁 " if v["possede"] else "")
-            lines.append(f"- {tag}[{v['titre']}]({v['url']}) · {shop} · {v['prix']}")
-        lines.append("")
-    if errors:
-        lines += ["---", "Boutiques en erreur : " + ", ".join(sorted({e.split(':')[0] for e in errors}))]
-    lines += ["", "<details><summary>Shops officiels lus</summary>", ""] + [f"- {d}" for d in diag] + ["", "</details>"]
     write_page(found, new, gone, errors)
-    open("recap.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
     json.dump(sorted(found), open("recap-etat.json", "w"), indent=0)
 
     link = PAGE_URL

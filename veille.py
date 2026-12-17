@@ -1,6 +1,6 @@
 """Veille repress : alerte push (ntfy) quand un vinyle recherché passe en stock
 sur une boutique Shopify. Lancé toutes les ~5 min par GitHub Actions."""
-import hashlib, json, os, re, sys, time, urllib.parse, urllib.request
+import json, os, re, sys, time, urllib.parse, urllib.request
 
 UA = {"User-Agent": "Mozilla/5.0 (veille-repress)", "Accept": "application/json"}
 VINYL = re.compile(r"\b(vinyl|vinyle|lp|2lp|12\"|12 inch|10\")\b", re.I)
@@ -88,27 +88,6 @@ def bigcartel(store):
     return out
 
 
-def bandcamp(store):
-    """Page /merch d'un Bandcamp officiel : [(clé, nom, dispo, prix, url)] pour les vinyles."""
-    import html as H
-    t = get_html(f"https://{store}/merch")
-    out = []
-    for it in re.findall(r'<li[^>]*class="[^"]*merch-grid-item[^"]*"[^>]*>(.*?)</li>', t, re.S):
-        ti = re.search(r'<p class="title">\s*(.*?)\s*</p>', it, re.S)
-        href = re.search(r'href="([^"]+)"', it)
-        if not ti or not href:
-            continue
-        name = H.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", ti.group(1))).strip())
-        if not VINYL.search(name):
-            continue
-        pr = re.search(r'<span class="price">\s*[^0-9]*([\d.,]+)', it)
-        avail = "sold-out" not in it and "Sold Out" not in it
-        url = href.group(1) if href.group(1).startswith("http") else f"https://{store}{href.group(1)}"
-        key = f"{store}|{href.group(1)}|" + hashlib.sha1(name.encode()).hexdigest()[:8]
-        out.append((key, name, avail, float(pr.group(1).replace(",", "")) if pr else 0.0, url))
-    return out
-
-
 def notify(title, body, url=None, prio="high"):
     topic = os.environ.get("NTFY_TOPIC")
     print(f"[NOTIF] {title} :: {body} {url or ''}")
@@ -160,8 +139,7 @@ def main():
                         alerts.append((name, store, price, f"https://{store}/products/{handle}?variant={v['id']}"))
             time.sleep(0.5)
 
-    officiels = [(s, g, bigcartel) for s, g in cfg.get("bigcartel", {}).items()] + \
-                [(s, g, bandcamp) for s, g in cfg.get("bandcamp", {}).items()]
+    officiels = [(s, g, bigcartel) for s, g in cfg.get("bigcartel", {}).items()]
     for store, groupe, lire in officiels:
         if not any(norm(d["groupe"]) == norm(groupe) for d in cfg["disques"]):
             continue
@@ -207,7 +185,7 @@ def main():
     for e in errors:
         print("[ERREUR]", e)
     bad = sorted({e.split(":")[0].split("/")[0] for e in errors})
-    ok = [b for b in cfg["boutiques"] + list(cfg.get("bigcartel", {})) + list(cfg.get("bandcamp", {})) + ["www.emp-online.fr"] if b not in bad]
+    ok = [b for b in cfg["boutiques"] + list(cfg.get("bigcartel", {})) + ["www.emp-online.fr"] if b not in bad]
     with open("boutiques-statut.txt", "w", encoding="utf-8") as f:
         f.write("Boutiques lues : " + ", ".join(ok) + "\n")
         f.write("Boutiques en erreur : " + (", ".join(bad) or "aucune") + "\n")
