@@ -41,6 +41,38 @@ def matches(prod, disque):
     return bool(VINYL.search(kind))
 
 
+def get_html(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (veille-repress)"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def emp(disque):
+    """EMP (pas Shopify) : recherche, puis pages produit dont l'adresse contient le titre."""
+    base = "https://www.emp-online.fr"
+    h = get_html(f"{base}/search?q=" + urllib.parse.quote(f"{disque['groupe']} {disque['titre']}"))
+    links = dict.fromkeys(re.findall(r'(/p/[^"\s<>]+?\.html)', h))
+    out = []
+    for lk in links:
+        slug = norm(urllib.parse.unquote(lk.split("/")[2]).replace("-", " "))
+        if norm(disque["titre"]) not in slug:
+            continue
+        p = get_html(base + lk)
+        m = re.search(r"<title>([^<|]+)\|\s*([^<|]+?)\s*\|", p)
+        if not m:
+            continue
+        artfmt = m.group(2).strip()
+        name = f"{artfmt} - {m.group(1).strip()}"
+        if norm(disque["groupe"]) not in norm(artfmt) or not re.search(r"\b(\d-?LP|LP|Single|EP|Vinyl)$", artfmt, re.I) or "CD" in artfmt:
+            continue
+        if any(norm(w) not in norm(name + " " + p[:200000]) for w in disque.get("mots", [])):
+            continue
+        pr = re.search(r'"price" content="([\d.]+)', p)
+        out.append((f"emp|{lk}", name, "InStock" in p, float(pr.group(1)) if pr else 0.0, base + lk))
+        time.sleep(0.3)
+    return out
+
+
 def notify(title, body, url=None, prio="high"):
     topic = os.environ.get("NTFY_TOPIC")
     print(f"[NOTIF] {title} :: {body} {url or ''}")
@@ -92,6 +124,17 @@ def main():
                         alerts.append((name, store, price, f"https://{store}/products/{handle}?variant={v['id']}"))
             time.sleep(0.5)
 
+    if cfg.get("emp", True):
+        for d in cfg["disques"]:
+            try:
+                for key, name, avail, price, url in emp(d):
+                    seen[key] = {"ok": avail, "name": name, "t": int(time.time())}
+                    if avail and not state.get(key, {}).get("ok"):
+                        alerts.append((name, "EMP", price, url))
+            except Exception as e:
+                errors.append(f"www.emp-online.fr: {e}")
+                break
+
     # On garde en mémoire les variantes non revues ce coup-ci (boutique en panne, recherche capricieuse)
     for k, v in state.items():
         seen.setdefault(k, v)
@@ -102,13 +145,13 @@ def main():
         notify("Veille repress activée", body[:3000], prio="default")
     else:
         for name, store, price, url in alerts:
-            notify("EN STOCK : " + name[:80], f"{name}\n{store} · {price:.2f} (devise de la boutique)\nAppuie pour ouvrir la page.", url, prio="urgent")
+            notify("EN STOCK : " + name[:80], f"{name}\n{store} · {price:.2f} {'€' if store in ('EMP', 'www.impericon.com', 'kingsroadmerch.eu') else '(devise de la boutique)'}\nAppuie pour ouvrir la page.", url, prio="urgent")
 
     json.dump(seen, open(STATE, "w"), ensure_ascii=False, indent=0, sort_keys=True)
     for e in errors:
         print("[ERREUR]", e)
     bad = sorted({e.split(":")[0].split("/")[0] for e in errors})
-    ok = [b for b in cfg["boutiques"] if b not in bad]
+    ok = [b for b in cfg["boutiques"] + ["www.emp-online.fr"] if b not in bad]
     with open("boutiques-statut.txt", "w", encoding="utf-8") as f:
         f.write("Boutiques lues : " + ", ".join(ok) + "\n")
         f.write("Boutiques en erreur : " + (", ".join(bad) or "aucune") + "\n")
