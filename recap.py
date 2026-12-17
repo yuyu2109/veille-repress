@@ -7,7 +7,6 @@ from veille import norm, search, VINYL, notify, get_json, bigcartel, get_html
 
 LTD = re.compile(r"\bltd\b|limited|limitée|exclusive|numbered|only \d+", re.I)
 PAGE_URL = "https://yuyu2109.github.io/veille-repress/"
-NOUVEAUTE_JOURS = 30  # un album déjà possédé reste listé si la variante est en ligne depuis moins de 30 jours
 COLOR = re.compile(r"colou?r|splatter|marbl|clear|transparent|translucent|galaxy|picture|pearl|smoke|swirl|split|"
                    r"cloudy|neon|glow|coke bottle|half|ripple|melt|eco mix|sunrise|liquid|"
                    r"red|blue|green|yellow|orange|pink|purple|violet|white|silver|gold|bone|cream|teal|turquoise|grey|gray", re.I)
@@ -23,12 +22,25 @@ def h(a, t):
     return hashlib.sha1(f"{norm(a)}|{norm(t)}".encode()).hexdigest()[:16]
 
 
-def album_hashes(artist, title):
+def keys(artist, words):
+    """Empreintes d'un titre : exact, sans les pluriels (« Fate » = « Fates ») et collé (« r e v e l a t 1 0 n s »)."""
+    words = [w for w in words if w]
+    stem = [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in words]
+    return {h(artist, " ".join(words)), h(artist, " ".join(stem)), h(artist, "#" + "".join(words))}
+
+
+def album_hashes(artist, title, album=None):
     """Empreintes de tous les bouts de titre (pour reconnaître un album possédé sans l'écrire en clair)."""
     # On retire « Groupe - » / « GROUPE ‘ » en tête, sinon un album éponyme possédé masquerait tout le groupe
     title = re.sub(r"(?i)^\s*" + re.escape(artist) + r"\s*[-–—‘'\":]+", " ", title)
     w = norm(re.sub(r"[(\[].*?[)\]]", " ", title)).split()
-    return {h(artist, " ".join(w[i:j])) for i in range(len(w)) for j in range(i + 1, min(len(w), i + 9) + 1)}
+    out = set()
+    for i in range(len(w)):
+        for j in range(i + 1, min(len(w), i + 12) + 1):
+            out |= keys(artist, w[i:j])
+    if album:  # titre d'album fourni à part (EMP) : utile pour les albums éponymes
+        out |= keys(artist, norm(re.sub(r"[(\[].*?[)\]]", " ", album)).split())
+    return out
 
 
 def is_colored(title):
@@ -46,15 +58,6 @@ def same_album(a, b):
     if not a or not b:
         return False
     return len(a & b) / min(len(a), len(b)) >= 0.7
-
-
-def is_recent(store, handle):
-    try:
-        d = get_json(f"https://{store}/products/{handle}.js")
-        c = datetime.fromisoformat(d["created_at"])
-        return (datetime.now(timezone.utc) - c).days < NOUVEAUTE_JOURS
-    except Exception:
-        return False
 
 
 _CUR = {}
@@ -194,15 +197,12 @@ def main():
                 handle = p["url"].split("/products/")[1].split("?")[0]
                 if hs & envies:
                     continue
-                recent = False
                 if hs & deja:
-                    if not is_recent(store, handle):
-                        continue  # album déjà possédé, quelle que soit la variante
-                    recent = True
+                    continue  # album déjà possédé ou précommandé, quelle que soit la variante
                 found[f"{store}|{handle}"] = {"groupe": artist, "titre": t, "prix": p.get("price"),
                                               "url": f"https://{store}/products/{handle}",
                                               "couleur": is_colored(t), "core": sorted(core(artist, t)),
-                                              "possede": recent, "image": p.get("image") or "",
+                                              "possede": False, "image": p.get("image") or "",
                                               "officiel": store in officiels}
             time.sleep(0.3)
 
@@ -214,7 +214,7 @@ def main():
             errors.append(f"emp-online.fr: {e}")
             break
         for key, name, price, url, img in items:
-            hs = album_hashes(artist, name)
+            hs = album_hashes(artist, name, album=name.split(" – ")[0])
             if hs & envies or hs & deja:
                 continue
             found[key] = {"groupe": artist, "titre": name, "prix": price, "url": url,

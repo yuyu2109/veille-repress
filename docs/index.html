@@ -39,6 +39,10 @@
   .b { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; color: #111; }
   .b.new { background: var(--new); } .b.ltd { background: var(--ltd); } .b.own { background: var(--own); }
   .b.off { background: var(--acc); }
+  .hide { position: absolute; bottom: 6px; right: 6px; font-size: 11.5px; padding: 3px 8px; border-radius: 999px;
+          border: 0; background: rgba(0,0,0,.72); color: #eee; cursor: pointer; }
+  .hide:hover { background: #000; }
+  .unhide { color: var(--acc); cursor: pointer; text-decoration: underline; background: none; border: 0; font: inherit; }
   .info { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
   .art { font-size: 12px; color: var(--acc); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
   .tit { font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -88,15 +92,19 @@ function money(v, cur) {
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
+// Disques masqués à la main (« Déjà acheté »), gardés sur cet appareil
+const MASQ = new Set(JSON.parse(localStorage.getItem("recap-masques") || "[]"));
+const saveMasq = () => localStorage.setItem("recap-masques", JSON.stringify([...MASQ]));
+
 function card(it) {
   const b = [];
   if (it.nouveau) b.push('<span class="b new">Nouveau</span>');
   if (it.ltd) b.push('<span class="b ltd">Limité</span>');
-  if (it.possede) b.push('<span class="b own">🔁 Déjà l\'album</span>');
   if (it.officiel) b.push('<span class="b off">Officiel</span>');
   const img = it.image ? `style="background-image:url('${esc(it.image)}')"` : "";
   return `<a class="card" href="${esc(it.url)}" target="_blank" rel="noopener">
-    <div class="cover ${it.image ? "" : "none"}" ${img}><div class="badges">${b.join("")}</div></div>
+    <div class="cover ${it.image ? "" : "none"}" ${img}><div class="badges">${b.join("")}</div>
+    <button class="hide" data-url="${esc(it.url)}" title="Masquer : déjà acheté ou précommandé">✓ Déjà acheté</button></div>
     <div class="info"><div class="art">${esc(it.groupe)}</div><div class="tit">${esc(it.titre)}</div>
     <div class="meta"><span>${esc(shopName(it.boutique))}</span><span class="price">${money(it.prix, it.devise)}</span></div></div></a>`;
 }
@@ -105,7 +113,8 @@ function render() {
   const q = document.getElementById("q").value.trim().toLowerCase();
   const shop = document.getElementById("shop").value;
   const sort = document.getElementById("sort").value;
-  let items = DATA.items.filter(it =>
+  const hidden = DATA.items.filter(it => MASQ.has(it.url)).length;
+  let items = DATA.items.filter(it => !MASQ.has(it.url) &&
     (!q || (it.groupe + " " + it.titre).toLowerCase().includes(q)) &&
     (!shop || it.boutique === shop) &&
     [...filters].every(f => it[f]));
@@ -131,6 +140,7 @@ function render() {
     html += `<div class="grid">${items.map(card).join("")}</div>`;
   }
   if (!items.length) html += `<div class="empty">Aucun vinyle ne correspond.</div>`;
+  if (hidden) html += `<div class="empty">${hidden} disque(s) masqué(s) comme déjà achetés · <button class="unhide" id="unhide">tout réafficher</button></div>`;
   main.innerHTML = html;
 }
 
@@ -148,6 +158,11 @@ fetch("data.json?" + Date.now()).then(r => r.json()).then(d => {
   render();
 }).catch(() => { document.getElementById("sub").textContent = "Impossible de charger les données."; });
 
+document.getElementById("main").addEventListener("click", e => {
+  const bt = e.target.closest(".hide");
+  if (bt) { e.preventDefault(); MASQ.add(bt.dataset.url); saveMasq(); render(); return; }
+  if (e.target.id === "unhide") { MASQ.clear(); saveMasq(); render(); }
+});
 document.getElementById("q").addEventListener("input", render);
 document.getElementById("shop").addEventListener("change", render);
 document.getElementById("sort").addEventListener("change", render);
