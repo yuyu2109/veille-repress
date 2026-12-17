@@ -5,18 +5,56 @@
     "www.impericon.com",
     "kingsroadmerch.eu",
     "sharptonerecords.co",
-    "silentplanetmerch.com"
+    "silentplanetmerch.com",
+    "europe.unfdstore.com",
+    "solidstaterecords.store",
+    "shop.nuclearblast.com",
+    "shop.revolvermag.com",
+    "armadamerch.com"
   ],
   "disques": [
-    {"groupe": "Invent Animate", "titre": "Stillworld"},
-    {"groupe": "Invent Animate", "titre": "Heavener", "mots": ["definitive"]},
-    {"groupe": "Above, Below", "titre": "I Guess It Was Nowhere"},
-    {"groupe": "Silent Planet", "titre": "The Night God Slept"},
-    {"groupe": "Silent Planet", "titre": "Everything Was Sound"},
-    {"groupe": "Silent Planet", "titre": "When the End Began"},
-    {"groupe": "Silent Planet", "titre": "Iridescent"},
-    {"groupe": "Currents", "titre": "The Place I Feel Safest"},
-    {"groupe": "Currents", "titre": "I Let the Devil In"},
-    {"groupe": "Currents", "titre": "The Death We Seek"}
+    {
+      "groupe": "Invent Animate",
+      "titre": "Stillworld"
+    },
+    {
+      "groupe": "Invent Animate",
+      "titre": "Heavener",
+      "mots": [
+        "definitive"
+      ]
+    },
+    {
+      "groupe": "Above, Below",
+      "titre": "I Guess It Was Nowhere"
+    },
+    {
+      "groupe": "Silent Planet",
+      "titre": "The Night God Slept"
+    },
+    {
+      "groupe": "Silent Planet",
+      "titre": "Everything Was Sound"
+    },
+    {
+      "groupe": "Silent Planet",
+      "titre": "When the End Began"
+    },
+    {
+      "groupe": "Silent Planet",
+      "titre": "Iridescent"
+    },
+    {
+      "groupe": "Currents",
+      "titre": "The Place I Feel Safest"
+    },
+    {
+      "groupe": "Currents",
+      "titre": "I Let the Devil In"
+    },
+    {
+      "groupe": "Currents",
+      "titre": "The Death We Seek"
+    }
   ]
 }
