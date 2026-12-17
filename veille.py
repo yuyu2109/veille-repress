@@ -56,6 +56,9 @@ def main():
     if "--test" in sys.argv:
         notify("Test veille repress", "Si tu lis ça, les alertes arrivent bien sur ton téléphone.", prio="default")
         return
+    if not os.environ.get("NTFY_TOPIC"):
+        print("Secret NTFY_TOPIC absent : rien à faire tant qu'il n'est pas ajouté.")
+        return
     cfg = json.load(open("watchlist.json", encoding="utf-8"))
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     first_run = not state
