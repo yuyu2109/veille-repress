@@ -118,7 +118,7 @@ def main():
                     key = f"{store}|{handle}|{v['id']}"
                     avail = bool(v.get("available"))
                     name = full["title"] + ("" if v.get("title") in (None, "Default Title") else f" ({v['title']})")
-                    seen[key] = {"ok": avail, "name": name, "t": int(time.time())}
+                    seen[key] = {"ok": avail, "name": name}
                     if avail and not state.get(key, {}).get("ok"):
                         price = v.get("price", 0) / 100
                         alerts.append((name, store, price, f"https://{store}/products/{handle}?variant={v['id']}"))
@@ -128,7 +128,7 @@ def main():
         for d in cfg["disques"]:
             try:
                 for key, name, avail, price, url in emp(d):
-                    seen[key] = {"ok": avail, "name": name, "t": int(time.time())}
+                    seen[key] = {"ok": avail, "name": name}
                     if avail and not state.get(key, {}).get("ok"):
                         alerts.append((name, "EMP", price, url))
             except Exception as e:
