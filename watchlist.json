@@ -13,7 +13,8 @@
     "armadamerch.com",
     "architectsofficial.com",
     "lornashoreband.com",
-    "store.loudwire.com"
+    "store.loudwire.com",
+    "www.indiemerchstore.com"
   ],
   "disques": [
     {
@@ -67,5 +68,8 @@
     "silentplanetmerch.com",
     "architectsofficial.com",
     "lornashoreband.com"
+  ],
+  "woocommerce": [
+    "www.bigoutrecords.com"
   ]
 }

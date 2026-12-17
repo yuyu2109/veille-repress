@@ -3,7 +3,7 @@ sur une boutique Shopify. Lancé toutes les ~5 min par GitHub Actions."""
 import json, os, re, sys, time, urllib.parse, urllib.request
 
 UA = {"User-Agent": "Mozilla/5.0 (veille-repress)", "Accept": "application/json"}
-VINYL = re.compile(r"\b(vinyl|vinyle|lp|2lp|12\"|12 inch|10\")\b", re.I)
+VINYL = re.compile(r"\b(vinyl|vinyle|lp|2lp|12 inch)\b|\b(?:\dx)?1[02](?:\"|''|”|in\b)", re.I)
 STATE = "state.json"
 
 

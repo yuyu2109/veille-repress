@@ -149,6 +149,23 @@ def emp_artist(artist):
     return out
 
 
+def woocommerce(store, artist):
+    """Boutique WooCommerce (API Store publique) : vinyles en stock d'un groupe -> [(clé, titre, prix, url, image)]."""
+    out = []
+    for p in get_json(f"https://{store}/wp-json/wc/store/v1/products?per_page=50&search=" + urllib.parse.quote(artist)):
+        name = html.unescape(p.get("name", ""))
+        cats = {norm(c.get("name", "")) for c in p.get("categories", [])}
+        if not p.get("is_in_stock") or not VINYL.search(name) or NOT_ALBUM.search(name):
+            continue
+        if norm(artist) not in cats and not norm(name).startswith(norm(artist) + " "):
+            continue
+        pr = p.get("prices", {})
+        price = int(pr.get("price") or 0) / 10 ** int(pr.get("currency_minor_unit") or 2)
+        img = (p.get("images") or [{}])[0].get("src", "")
+        out.append((f"{store}|{p['id']}", name, price, p["permalink"], img))
+    return out
+
+
 def main():
     if not os.environ.get("NTFY_TOPIC"):
         print("Secret NTFY_TOPIC absent.")
@@ -203,6 +220,23 @@ def main():
             found[key] = {"groupe": artist, "titre": name, "prix": price, "url": url,
                           "couleur": is_colored(name) or "(" in name, "core": sorted(core(artist, name)),
                           "possede": False, "image": img, "officiel": False}
+
+    # Boutiques WooCommerce
+    for store in wl.get("woocommerce", []):
+        for artist in groupes:
+            try:
+                items = woocommerce(store, artist)
+            except Exception as e:
+                errors.append(f"{store}: {e}")
+                break
+            for key, name, price, url, img in items:
+                hs = album_hashes(artist, name)
+                if hs & envies or hs & deja:
+                    continue
+                found[key] = {"groupe": artist, "titre": name, "prix": price, "url": url,
+                              "couleur": is_colored(name), "core": sorted(core(artist, name)),
+                              "possede": False, "image": img, "officiel": False}
+            time.sleep(0.3)
 
     # Merch officiels Big Cartel (un seul groupe par boutique)
     for store, artist, lire in [(s, g, bigcartel) for s, g in wl.get("bigcartel", {}).items()]:
