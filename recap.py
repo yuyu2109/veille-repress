@@ -108,7 +108,23 @@ def main():
 
     new = [k for k in found if old is not None and k not in old]
     lines = [f"# Récap vinyles du {time.strftime('%d/%m/%Y')}", "",
-             f"{len(found)} vinyle(s) en stock de tes groupes, hors albums que tu as déjà. 🆕 = nouveau depuis hier. 🔁 = album que tu as déjà, mais variante mise en ligne il y a moins de 30 jours. Noir/standard affiché seulement s'il n'y a pas de version couleur en stock.", ""]
+             f"{len(found)} vinyle(s) en stock de tes groupes, hors albums que tu as déjà. 🔁 = album que tu as déjà, mais variante mise en ligne il y a moins de 30 jours. Noir/standard affiché seulement s'il n'y a pas de version couleur en stock.", ""]
+    gone = sorted(k for k in (old or []) if k not in found)
+    lines.append(f"## 🆕 Nouveautés depuis le dernier récap ({len(new)})")
+    lines.append("")
+    if new:
+        for k in sorted(new, key=lambda k: (found[k]["groupe"], found[k]["titre"])):
+            v = found[k]
+            lines.append(f"- **{v['groupe']}** · [{v['titre']}]({v['url']}) · {k.split('|')[0]} · {v['prix']}"
+                         + (" 🔁" if v["possede"] else ""))
+    else:
+        lines.append("Rien de nouveau aujourd'hui.")
+    lines.append("")
+    if gone:
+        lines.append(f"<details><summary>Plus en stock depuis le dernier récap ({len(gone)})</summary>\n")
+        lines += [f"- {g.split('|')[1]} · {g.split('|')[0]}" for g in gone]
+        lines += ["", "</details>", ""]
+    lines += ["---", "", "# Tout ce qui est en stock", ""]
     for artist in cfg["groupes"]:
         items = sorted((k, v) for k, v in found.items() if v["groupe"] == artist)
         if not items:
