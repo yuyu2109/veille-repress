@@ -1,0 +1,109 @@
+"""Veille repress : alerte push (ntfy) quand un vinyle recherché passe en stock
+sur une boutique Shopify. Lancé toutes les ~5 min par GitHub Actions."""
+import json, os, re, sys, time, urllib.parse, urllib.request
+
+UA = {"User-Agent": "Mozilla/5.0 (veille-repress)", "Accept": "application/json"}
+VINYL = re.compile(r"\b(vinyl|vinyle|lp|2lp|12\"|12 inch|10\")\b", re.I)
+STATE = "state.json"
+
+
+def norm(s):
+    s = re.sub(r"[^a-z0-9 ]", " ", s.lower().replace("&", " and "))
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def get_json(url):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def search(store, q):
+    params = {
+        "q": q,
+        "resources[type]": "product",
+        "resources[limit]": "10",
+        "resources[options][unavailable_products]": "last",
+    }
+    url = f"https://{store}/search/suggest.json?" + urllib.parse.urlencode(params)
+    return get_json(url)["resources"]["results"].get("products", [])
+
+
+def matches(prod, disque):
+    text = norm(f"{prod.get('title','')} {prod.get('vendor','')}")
+    if norm(disque["groupe"]) not in text:
+        return False
+    if norm(disque["titre"]) not in norm(prod.get("title", "")):
+        return False
+    kind = f"{prod.get('title','')} {prod.get('type','')} {prod.get('product_type','')}"
+    return bool(VINYL.search(kind))
+
+
+def notify(title, body, url=None, prio="high"):
+    topic = os.environ.get("NTFY_TOPIC")
+    print(f"[NOTIF] {title} :: {body} {url or ''}")
+    if not topic:
+        return
+    headers = {"Title": title.encode("utf-8"), "Priority": prio, "Tags": "cd,rotating_light"}
+    if url:
+        headers["Click"] = url
+    req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode("utf-8"),
+                                 headers=headers, method="POST")
+    urllib.request.urlopen(req, timeout=20).read()
+
+
+def main():
+    if "--test" in sys.argv:
+        notify("Test veille repress", "Si tu lis ça, les alertes arrivent bien sur ton téléphone.", prio="default")
+        return
+    cfg = json.load(open("watchlist.json", encoding="utf-8"))
+    state = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    first_run = not state
+    seen, alerts, errors = {}, [], []
+
+    for store in cfg["boutiques"]:
+        for d in cfg["disques"]:
+            try:
+                prods = search(store, f"{d['groupe']} {d['titre']}")
+            except Exception as e:
+                errors.append(f"{store}: {e}")
+                break  # boutique injoignable : on passe à la suivante
+            for p in prods:
+                if not matches(p, d):
+                    continue
+                handle = p["url"].split("/products/")[1].split("?")[0]
+                try:
+                    full = get_json(f"https://{store}/products/{handle}.js")
+                except Exception as e:
+                    errors.append(f"{store}/{handle}: {e}")
+                    continue
+                for v in full.get("variants", []):
+                    key = f"{store}|{handle}|{v['id']}"
+                    avail = bool(v.get("available"))
+                    name = full["title"] + ("" if v.get("title") in (None, "Default Title") else f" ({v['title']})")
+                    seen[key] = {"ok": avail, "name": name, "t": int(time.time())}
+                    if avail and not state.get(key, {}).get("ok"):
+                        price = v.get("price", 0) / 100
+                        alerts.append((name, store, price, f"https://{store}/products/{handle}?variant={v['id']}"))
+            time.sleep(0.5)
+
+    # On garde en mémoire les variantes non revues ce coup-ci (boutique en panne, recherche capricieuse)
+    for k, v in state.items():
+        seen.setdefault(k, v)
+
+    if first_run:
+        dispo = [a for a in alerts]
+        body = "Veille en place. Déjà en stock : " + ("; ".join(f"{n} @ {s}" for n, s, _, _ in dispo) if dispo else "rien pour l'instant.")
+        notify("Veille repress activée", body[:3000], prio="default")
+    else:
+        for name, store, price, url in alerts:
+            notify("EN STOCK : " + name[:80], f"{name}\n{store} · {price:.2f} (devise de la boutique)\nAppuie pour ouvrir la page.", url, prio="urgent")
+
+    json.dump(seen, open(STATE, "w"), ensure_ascii=False, indent=0, sort_keys=True)
+    for e in errors:
+        print("[ERREUR]", e)
+    print(f"{len(seen)} variantes suivies, {len(alerts)} nouvelle(s) dispo, {len(errors)} erreur(s)")
+
+
+if __name__ == "__main__":
+    main()

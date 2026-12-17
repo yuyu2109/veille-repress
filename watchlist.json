@@ -1,0 +1,23 @@
+{
+  "_aide": "Disques et boutiques surveillés. Pour ajouter un disque : une ligne dans 'disques' (groupe + mots du titre). Pour une boutique : son adresse Shopify dans 'boutiques'.",
+  "boutiques": [
+    "24hundred.net",
+    "www.impericon.com",
+    "kingsroadmerch.eu",
+    "sharptonerecords.co",
+    "silentplanetmerch.com",
+    "unfdcentral.com"
+  ],
+  "disques": [
+    {"groupe": "Invent Animate", "titre": "Stillworld"},
+    {"groupe": "Invent Animate", "titre": "Heavener"},
+    {"groupe": "Above, Below", "titre": "I Guess It Was Nowhere"},
+    {"groupe": "Silent Planet", "titre": "The Night God Slept"},
+    {"groupe": "Silent Planet", "titre": "Everything Was Sound"},
+    {"groupe": "Silent Planet", "titre": "When the End Began"},
+    {"groupe": "Silent Planet", "titre": "Iridescent"},
+    {"groupe": "Currents", "titre": "The Place I Feel Safest"},
+    {"groupe": "Currents", "titre": "I Let the Devil In"},
+    {"groupe": "Currents", "titre": "The Death We Seek"}
+  ]
+}

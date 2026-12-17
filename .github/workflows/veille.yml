@@ -1,0 +1,32 @@
+name: Veille repress
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Envoyer seulement une notif de test"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: veille
+  cancel-in-progress: false
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier les stocks
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 veille.py ${{ inputs.test && '--test' || '' }}
+      - name: Sauver l'état
+        if: ${{ !inputs.test }}
+        run: |
+          git config user.name "veille-bot"
+          git config user.email "veille-bot@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -m "état veille" -q && git push -q)
