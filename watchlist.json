@@ -1,5 +1,5 @@
 {
-  "_aide": "'mots' = mots obligatoires en plus du titre (ex. une édition précise). Disques et boutiques surveillés. Pour ajouter un disque : une ligne dans 'disques' (groupe + mots du titre). Pour une boutique : son adresse Shopify dans 'boutiques'. 'bigcartel' = merch officiels Big Cartel (adresse : groupe). 'bandcamp' = pages Bandcamp officielles (adresse : groupe).",
+  "_aide": "'mots' = mots obligatoires en plus du titre (ex. une édition précise). Disques et boutiques surveillés. Pour ajouter un disque : une ligne dans 'disques' (groupe + mots du titre). Pour une boutique : son adresse Shopify dans 'boutiques'. 'bigcartel' = merch officiels Big Cartel (adresse : groupe).",
   "boutiques": [
     "24hundred.net",
     "www.impericon.com",
@@ -63,24 +63,5 @@
   ],
   "bigcartel": {
     "abvblw.bigcartel.com": "Above, Below"
-  },
-  "bandcamp": {
-    "abvblw.bandcamp.com": "Above, Below",
-    "inventanimate.bandcamp.com": "Invent Animate",
-    "northlane.bandcamp.com": "Northlane",
-    "ashenparis.bandcamp.com": "ASHEN",
-    "blackshapemusic.bandcamp.com": "Blackshape",
-    "eidolamusic.bandcamp.com": "Eidola",
-    "grayscaleseason.bandcamp.com": "Grayscale Season",
-    "ohhiroshima.bandcamp.com": "Oh Hiroshima",
-    "welostthesea.bandcamp.com": "We Lost The Sea",
-    "thebutterflyeffect.bandcamp.com": "The Butterfly Effect",
-    "karmanjakah.bandcamp.com": "Karmanjakah",
-    "alazka.bandcamp.com": "Alazka",
-    "breakdownofsanity.bandcamp.com": "Breakdown of Sanity",
-    "iridiumbanduk.bandcamp.com": "Iridium",
-    "hubrisband.bandcamp.com": "hubris.",
-    "saveus1.bandcamp.com": "Save Us",
-    "mentalcruelty.bandcamp.com": "Mental Cruelty"
   }
 }
