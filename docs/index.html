@@ -39,8 +39,9 @@
   .b { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; color: #111; }
   .b.new { background: var(--new); } .b.ltd { background: var(--ltd); } .b.own { background: var(--own); }
   .b.off { background: var(--acc); }
-  .hide { position: absolute; bottom: 6px; right: 6px; font-size: 11.5px; padding: 3px 8px; border-radius: 999px;
-          border: 0; background: rgba(0,0,0,.72); color: #eee; cursor: pointer; }
+  .hide { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; font-size: 13px;
+          border: 0; background: rgba(0,0,0,.6); color: #ddd; cursor: pointer; line-height: 26px; padding: 0; }
+  @media (hover: hover) { .hide { opacity: 0; transition: opacity .12s; } a.card:hover .hide { opacity: 1; } }
   .hide:hover { background: #000; }
   .unhide { color: var(--acc); cursor: pointer; text-decoration: underline; background: none; border: 0; font: inherit; }
   .info { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 3px; flex: 1; }
@@ -104,7 +105,7 @@ function card(it) {
   const img = it.image ? `style="background-image:url('${esc(it.image)}')"` : "";
   return `<a class="card" href="${esc(it.url)}" target="_blank" rel="noopener">
     <div class="cover ${it.image ? "" : "none"}" ${img}><div class="badges">${b.join("")}</div>
-    <button class="hide" data-url="${esc(it.url)}" title="Masquer : déjà acheté ou précommandé">✓ Déjà acheté</button></div>
+    <button class="hide" data-url="${esc(it.url)}" title="Masquer ce disque (je l'ai déjà ou il ne m'intéresse pas)" aria-label="Masquer">✕</button></div>
     <div class="info"><div class="art">${esc(it.groupe)}</div><div class="tit">${esc(it.titre)}</div>
     <div class="meta"><span>${esc(shopName(it.boutique))}</span><span class="price">${money(it.prix, it.devise)}</span></div></div></a>`;
 }
@@ -140,7 +141,7 @@ function render() {
     html += `<div class="grid">${items.map(card).join("")}</div>`;
   }
   if (!items.length) html += `<div class="empty">Aucun vinyle ne correspond.</div>`;
-  if (hidden) html += `<div class="empty">${hidden} disque(s) masqué(s) comme déjà achetés · <button class="unhide" id="unhide">tout réafficher</button></div>`;
+  if (hidden) html += `<div class="empty">${hidden} disque(s) masqué(s) · <button class="unhide" id="unhide">tout réafficher</button></div>`;
   main.innerHTML = html;
 }
 
