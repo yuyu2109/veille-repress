@@ -4,7 +4,6 @@ import hashlib, json, os, re, time
 from datetime import datetime, timezone
 from veille import norm, search, VINYL, notify, get_json, bigcartel
 
-OFFICIELS = {"silentplanetmerch.com", "architectsofficial.com", "lornashoreband.com"}
 LTD = re.compile(r"\bltd\b|limited|limitée|exclusive|numbered|only \d+", re.I)
 PAGE_URL = "https://yuyu2109.github.io/veille-repress/"
 NOUVEAUTE_JOURS = 30  # un album déjà possédé reste listé si la variante est en ligne depuis moins de 30 jours
@@ -123,7 +122,8 @@ def main():
         print("Secret NTFY_TOPIC absent.")
         return
     cfg = json.load(open("recap-groupes.json", encoding="utf-8"))
-    shops = json.load(open("watchlist.json", encoding="utf-8"))["boutiques"]
+    wl = json.load(open("watchlist.json", encoding="utf-8"))
+    shops, officiels = wl["boutiques"], set(wl.get("officiels", []))
     deja, envies = set(cfg["deja"]), set(cfg["envies"])
     groupes = groupes_suivis(cfg)
     old = json.load(open("recap-etat.json")) if os.path.exists("recap-etat.json") else None
@@ -154,13 +154,11 @@ def main():
                                               "url": f"https://{store}/products/{handle}",
                                               "couleur": is_colored(t), "core": sorted(core(artist, t)),
                                               "possede": recent, "image": p.get("image") or "",
-                                              "officiel": store in OFFICIELS}
+                                              "officiel": store in officiels}
             time.sleep(0.3)
 
     # Merch officiels Big Cartel (un seul groupe par boutique)
-    wl = json.load(open("watchlist.json", encoding="utf-8"))
-    officiels = [(s, g, bigcartel) for s, g in wl.get("bigcartel", {}).items()]
-    for store, artist, lire in officiels:
+    for store, artist, lire in [(s, g, bigcartel) for s, g in wl.get("bigcartel", {}).items()]:
         try:
             items = lire(store)
         except Exception as e:
