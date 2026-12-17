@@ -1,6 +1,14 @@
 # Récap vinyles du 17/12/2026
 
-80 vinyle(s) en stock de tes groupes, hors albums que tu as déjà. 🆕 = nouveau depuis hier. 🔁 = album que tu as déjà, mais variante mise en ligne il y a moins de 30 jours. Noir/standard affiché seulement s'il n'y a pas de version couleur en stock.
+80 vinyle(s) en stock de tes groupes, hors albums que tu as déjà. 🔁 = album que tu as déjà, mais variante mise en ligne il y a moins de 30 jours. Noir/standard affiché seulement s'il n'y a pas de version couleur en stock.
+
+## 🆕 Nouveautés depuis le dernier récap (0)
+
+Rien de nouveau aujourd'hui.
+
+---
+
+# Tout ce qui est en stock
 
 ## Annisokay
 - [Arms Ltd. - Colored Vinyl](https://www.impericon.com/products/annisokay-arms-ltd-colored-vinyl) · www.impericon.com · 27.99
@@ -23,8 +31,8 @@
 - [The Here And Now - Picture Vinyl](https://www.impericon.com/products/architects-the-here-and-now-picture-vinyl) · www.impericon.com · 29.99
 
 ## As I Lay Dying
-- 🆕 🔁 [AS I LAY DYING 'AS I LAY DYING' LP (Color Vinyl)](https://shop.revolvermag.com/products/as-i-lay-dying-as-i-lay-dying-lp-color-vinyl) · shop.revolvermag.com · 25.99
-- 🆕 [AS I LAY DYING 'FRAIL WORDS COLLAPSE' LP (Orange Smoke Vinyl)](https://shop.revolvermag.com/products/as-i-lay-dying-frail-words-collapse-lp-orange-smoke-vinyl) · shop.revolvermag.com · 33.99
+- 🔁 [AS I LAY DYING 'AS I LAY DYING' LP (Color Vinyl)](https://shop.revolvermag.com/products/as-i-lay-dying-as-i-lay-dying-lp-color-vinyl) · shop.revolvermag.com · 25.99
+- [AS I LAY DYING 'FRAIL WORDS COLLAPSE' LP (Orange Smoke Vinyl)](https://shop.revolvermag.com/products/as-i-lay-dying-frail-words-collapse-lp-orange-smoke-vinyl) · shop.revolvermag.com · 33.99
 
 ## August Burns Red
 - [August Burns Red - 'Death Below' Elberon Vinyl](https://sharptonerecords.co/products/august-burns-red-death-below-elberon-vinyl-lp) · sharptonerecords.co · 30.00
@@ -33,7 +41,7 @@
 - [Rescue & Restore 10th Anniversary Edition Vinyl - Payday](https://solidstaterecords.store/products/rescue-restore-10th-anniversary-edition-vinyl-payday) · solidstaterecords.store · 39.00
 
 ## Breaking Benjamin
-- 🆕 🔁 [Endless Ltd. Specialist Yellow Blue - Splattered Vinyl](https://www.impericon.com/products/breaking-benjamin-endless-ltd-specialist-yellow-blue-splattered-vinyl) · www.impericon.com · 31.99
+- 🔁 [Endless Ltd. Specialist Yellow Blue - Splattered Vinyl](https://www.impericon.com/products/breaking-benjamin-endless-ltd-specialist-yellow-blue-splattered-vinyl) · www.impericon.com · 31.99
 
 ## Bury Tomorrow
 - [Earthbound Ltd. Clear w/ Black/White - Splattered Vinyl](https://www.impericon.com/products/bury-tomorrow-earthbound-ltd-clear-w-black-white-splattered-vinyl) · www.impericon.com · 34.99
@@ -41,8 +49,8 @@
 - [The Union Of Crowns Ltd. Grey/Black & Red/Black - Marbled 2 Vinyl](https://www.impericon.com/products/the-union-of-crowns-ltd-grey-black-red-black-marbled-2-vinyl) · www.impericon.com · 35.99
 
 ## ERRA
-- 🆕 [ERRA - SHADOW (Trans. Blue With Opaque Red A Side/B Side) 12” Vinyl](https://europe.unfdstore.com/products/erra-shadow-12-vinyl-unf) · europe.unfdstore.com · 15.74
-- 🆕 🔁 [Erra (5 Year Anniversary) Ltd. Yellow - Colored Vinyl](https://www.impericon.com/products/erra-erra-5-year-anniversary-ltd-yellow-colored-vinyl) · www.impericon.com · 25.99
+- [ERRA - SHADOW (Trans. Blue With Opaque Red A Side/B Side) 12” Vinyl](https://europe.unfdstore.com/products/erra-shadow-12-vinyl-unf) · europe.unfdstore.com · 15.74
+- 🔁 [Erra (5 Year Anniversary) Ltd. Yellow - Colored Vinyl](https://www.impericon.com/products/erra-erra-5-year-anniversary-ltd-yellow-colored-vinyl) · www.impericon.com · 25.99
 
 ## Gojira
 - [GOJIRA 'FORTITUDE' LP](https://shop.revolvermag.com/products/gojira-fortitude-lp) · shop.revolvermag.com · 29.99
@@ -111,10 +119,10 @@
 - [Resolve (Black w/ Red 12" Vinyl)](https://24hundred.net/products/resolve-black-w-red-12-vinyl) · 24hundred.net · 14.98
 
 ## Silent Planet
-- 🆕 🔁 [INFINITE SLEEP VINYL - Band Variant](https://silentplanetmerch.com/products/infinite-sleep-vinyl-band-variant) · silentplanetmerch.com · 27.00
-- 🆕 🔁 [Superbloom Ltd. Transparent Blue - Colored Vinyl](https://www.impericon.com/products/silent-planet-superbloom-ltd-iris-splattered-vinyl) · www.impericon.com · 31.99
-- 🆕 🔁 [Superbloom Ltd. Red/Yellow - Splattered Vinyl](https://www.impericon.com/products/silent-planet-superbloom-ltd-red-yellow-splattered-vinyl) · www.impericon.com · 31.99
-- 🆕 🔁 [Superbloom Ltd. White/Cherry Coke - Colored Vinyl](https://www.impericon.com/products/silent-planet-superbloom-ltd-white-cherry-coke-colored-vinyl) · www.impericon.com · 31.99
+- 🔁 [INFINITE SLEEP VINYL - Band Variant](https://silentplanetmerch.com/products/infinite-sleep-vinyl-band-variant) · silentplanetmerch.com · 27.00
+- 🔁 [Superbloom Ltd. Transparent Blue - Colored Vinyl](https://www.impericon.com/products/silent-planet-superbloom-ltd-iris-splattered-vinyl) · www.impericon.com · 31.99
+- 🔁 [Superbloom Ltd. Red/Yellow - Splattered Vinyl](https://www.impericon.com/products/silent-planet-superbloom-ltd-red-yellow-splattered-vinyl) · www.impericon.com · 31.99
+- 🔁 [Superbloom Ltd. White/Cherry Coke - Colored Vinyl](https://www.impericon.com/products/silent-planet-superbloom-ltd-white-cherry-coke-colored-vinyl) · www.impericon.com · 31.99
 
 ## Starset
 - [STARSET 'DIVISIONS' LP (Clear Vinyl)](https://shop.revolvermag.com/products/divisions-vinyl) · shop.revolvermag.com · 25.00
