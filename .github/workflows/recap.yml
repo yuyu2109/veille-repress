@@ -1,0 +1,37 @@
+name: Récap quotidien
+on:
+  schedule:
+    - cron: "17 8 * * *"   # ~9h17 à Paris l'hiver, 10h17 l'été
+  push:
+    branches: [main]
+    paths: ["recap.py", "recap-groupes.json", ".github/workflows/recap.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: recap
+  cancel-in-progress: false
+jobs:
+  recap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Chercher les vinyles en stock
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 recap.py
+      - name: Sauver le récap
+        run: |
+          git config user.name "veille-bot"
+          git config user.email "veille-bot@users.noreply.github.com"
+          [ -f recap.md ] || exit 0
+          git add recap.md recap-etat.json
+          git diff --cached --quiet && exit 0
+          git commit -m "récap du jour" -q
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q && exit 0
+            sleep 5
+          done
