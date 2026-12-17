@@ -2,6 +2,9 @@ name: Veille repress
 on:
   schedule:
     - cron: "*/5 * * * *"
+  push:
+    branches: [main]
+    paths: ["watchlist.json", "veille.py", ".github/workflows/veille.yml"]
   workflow_dispatch:
     inputs:
       test:
