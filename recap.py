@@ -2,7 +2,8 @@
 possédés ou déjà surveillés par la veille express. Écrit docs/data.json (page web) et envoie une notif."""
 import hashlib, json, os, re, time
 from datetime import datetime, timezone
-from veille import norm, search, VINYL, notify, get_json, bigcartel
+import html, urllib.parse
+from veille import norm, search, VINYL, notify, get_json, bigcartel, get_html
 
 LTD = re.compile(r"\bltd\b|limited|limitée|exclusive|numbered|only \d+", re.I)
 PAGE_URL = "https://yuyu2109.github.io/veille-repress/"
@@ -117,6 +118,37 @@ def groupes_suivis(cfg):
     return groupes
 
 
+EMP = "https://www.emp-online.fr"
+
+
+def emp_artist(artist):
+    """EMP (pas Shopify) : vinyles en stock d'un groupe -> [(clé, titre, prix, url, image)]."""
+    links = {}
+    for q in (artist, f"{artist} vinyle"):
+        h = get_html(f"{EMP}/search?q=" + urllib.parse.quote(q))
+        links.update(dict.fromkeys(re.findall(r'(/p/[^"\s<>]+?/\d+\.html)', h)))
+        time.sleep(0.3)
+    out = []
+    for lk in links:
+        p = get_html(EMP + lk)
+        m = re.search(r"<title>([^<|]+)\|\s*([^<|]+?)\s*\|", p)
+        if not m or "InStock" not in p:
+            continue
+        album, artfmt = html.unescape(m.group(1).strip()), html.unescape(m.group(2).strip())
+        fm = re.search(r"\s((?:\d-?)?LP|Single|EP)$", artfmt)
+        if not fm or norm(artfmt[:fm.start()]) != norm(artist):
+            continue
+        col = re.search(r"vinyle colo?r[ée]e?s?\s*\(([^)]{2,40})\)|vinyle\s+([a-zé ]{3,30}?)\s*(?:&ndash;|–|-|<|\n)",
+                        html.unescape(p), re.I)
+        couleur = (col.group(1) or col.group(2)).strip() if col else ""
+        titre = f"{album} – {fm.group(1)}" + (f" ({couleur})" if couleur and couleur.lower() != "noir" else "")
+        pr = re.search(r'"price" content="([\d.]+)', p)
+        img = re.search(r'<meta property="og:image" content="([^"]+)"', p)
+        out.append((f"emp|{lk}", titre, float(pr.group(1)) if pr else 0.0, EMP + lk, html.unescape(img.group(1)) if img else ""))
+        time.sleep(0.3)
+    return out
+
+
 def main():
     if not os.environ.get("NTFY_TOPIC"):
         print("Secret NTFY_TOPIC absent.")
@@ -156,6 +188,21 @@ def main():
                                               "possede": recent, "image": p.get("image") or "",
                                               "officiel": store in officiels}
             time.sleep(0.3)
+
+    # EMP (scraping de la recherche)
+    for artist in groupes:
+        try:
+            items = emp_artist(artist)
+        except Exception as e:
+            errors.append(f"emp-online.fr: {e}")
+            break
+        for key, name, price, url, img in items:
+            hs = album_hashes(artist, name)
+            if hs & envies or hs & deja:
+                continue
+            found[key] = {"groupe": artist, "titre": name, "prix": price, "url": url,
+                          "couleur": is_colored(name) or "(" in name, "core": sorted(core(artist, name)),
+                          "possede": False, "image": img, "officiel": False}
 
     # Merch officiels Big Cartel (un seul groupe par boutique)
     for store, artist, lire in [(s, g, bigcartel) for s, g in wl.get("bigcartel", {}).items()]:
