@@ -35,6 +35,8 @@ def matches(prod, disque):
         return False
     if norm(disque["titre"]) not in norm(prod.get("title", "")):
         return False
+    if any(norm(m) not in norm(prod.get("title", "")) for m in disque.get("mots", [])):
+        return False
     kind = f"{prod.get('title','')} {prod.get('type','')} {prod.get('product_type','')}"
     return bool(VINYL.search(kind))
 
