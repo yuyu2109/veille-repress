@@ -101,6 +101,7 @@ def main():
 
     # Merch officiels Big Cartel (un seul groupe par boutique)
     wl = json.load(open("watchlist.json", encoding="utf-8"))
+    diag = []
     officiels = [(s, g, bigcartel) for s, g in wl.get("bigcartel", {}).items()] + \
                 [(s, g, bandcamp) for s, g in wl.get("bandcamp", {}).items()]
     for store, artist, lire in officiels:
@@ -109,6 +110,7 @@ def main():
         except Exception as e:
             errors.append(f"{store}: {e}")
             continue
+        diag.append(f"{store}: {len(items)} vinyle(s) vu(s), {sum(1 for i in items if i[2])} en stock")
         for key, name, avail, price, url in items:
             if not avail or NOT_ALBUM.search(name):
                 continue
@@ -157,6 +159,7 @@ def main():
         lines.append("")
     if errors:
         lines += ["---", "Boutiques en erreur : " + ", ".join(sorted({e.split(':')[0] for e in errors}))]
+    lines += ["", "<details><summary>Shops officiels lus</summary>", ""] + [f"- {d}" for d in diag] + ["", "</details>"]
     open("recap.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
     json.dump(sorted(found), open("recap-etat.json", "w"), indent=0)
 
