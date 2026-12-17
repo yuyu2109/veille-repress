@@ -4,6 +4,9 @@ import hashlib, json, os, re, time
 from datetime import datetime, timezone
 from veille import norm, search, VINYL, notify, get_json, bigcartel, bandcamp
 
+OFFICIELS = {"silentplanetmerch.com", "architectsofficial.com", "lornashoreband.com"}
+LTD = re.compile(r"\bltd\b|limited|limitée|exclusive|numbered|only \d+", re.I)
+PAGE_URL = "https://yuyu2109.github.io/veille-repress/"
 NOUVEAUTE_JOURS = 30  # un album déjà possédé reste listé si la variante est en ligne depuis moins de 30 jours
 COLOR = re.compile(r"colou?r|splatter|marbl|clear|transparent|translucent|galaxy|picture|pearl|smoke|swirl|split|"
                    r"cloudy|neon|glow|coke bottle|half|ripple|melt|eco mix|sunrise|liquid|"
@@ -53,6 +56,38 @@ def is_recent(store, handle):
         return False
 
 
+_CUR = {}
+
+
+def currency(store):
+    if store not in _CUR:
+        try:
+            _CUR[store] = get_json(f"https://{store}/cart.js").get("currency", "")
+        except Exception:
+            _CUR[store] = {"www.emp-online.fr": "EUR"}.get(store, "")
+    return _CUR[store]
+
+
+def write_page(found, new, gone, errors):
+    """docs/data.json, lu par docs/index.html (GitHub Pages)."""
+    os.makedirs("docs", exist_ok=True)
+    items = []
+    for k, v in found.items():
+        store = k.split("|")[0]
+        try:
+            prix = float(v["prix"])
+        except (TypeError, ValueError):
+            prix = None
+        items.append({"groupe": v["groupe"], "titre": v["titre"], "prix": prix, "devise": currency(store),
+                      "boutique": store, "url": v["url"], "image": v.get("image", ""),
+                      "couleur": v["couleur"], "ltd": bool(LTD.search(v["titre"])), "nouveau": k in new,
+                      "possede": v["possede"], "officiel": v.get("officiel", False)})
+    data = {"date": time.strftime("%d/%m/%Y"), "heure": time.strftime("%H:%M", time.gmtime()),
+            "items": items, "plus_en_stock": len(gone),
+            "erreurs": sorted({e.split(":")[0] for e in errors})}
+    json.dump(data, open("docs/data.json", "w", encoding="utf-8"), ensure_ascii=False)
+
+
 def is_artist(prod, artist):
     a = norm(artist)
     if norm(prod.get("vendor", "")) == a:
@@ -96,7 +131,8 @@ def main():
                 found[f"{store}|{handle}"] = {"groupe": artist, "titre": t, "prix": p.get("price"),
                                               "url": f"https://{store}/products/{handle}",
                                               "couleur": is_colored(t), "core": sorted(core(artist, t)),
-                                              "possede": recent}
+                                              "possede": recent, "image": p.get("image") or "",
+                                              "officiel": store in OFFICIELS}
             time.sleep(0.3)
 
     # Merch officiels Big Cartel (un seul groupe par boutique)
@@ -111,7 +147,7 @@ def main():
             errors.append(f"{store}: {e}")
             continue
         diag.append(f"{store}: {len(items)} vinyle(s) vu(s), {sum(1 for i in items if i[2])} en stock")
-        for key, name, avail, price, url in items:
+        for key, name, avail, price, url, *rest in items:
             if not avail or NOT_ALBUM.search(name):
                 continue
             hs = album_hashes(artist, name)
@@ -119,7 +155,8 @@ def main():
                 continue
             k = key if lire is bandcamp else "|".join(key.split("|")[:2])
             found[k] = {"groupe": artist, "titre": name, "prix": price, "url": url,
-                        "couleur": is_colored(name), "core": sorted(core(artist, name)), "possede": False}
+                        "couleur": is_colored(name), "core": sorted(core(artist, name)), "possede": False,
+                        "image": rest[0] if rest else "", "officiel": True}
 
     # Standard (noir) seulement s'il n'existe aucune variante colorée du même album en stock
     for k in [k for k, v in found.items() if not v["couleur"]]:
@@ -160,10 +197,11 @@ def main():
     if errors:
         lines += ["---", "Boutiques en erreur : " + ", ".join(sorted({e.split(':')[0] for e in errors}))]
     lines += ["", "<details><summary>Shops officiels lus</summary>", ""] + [f"- {d}" for d in diag] + ["", "</details>"]
+    write_page(found, new, gone, errors)
     open("recap.md", "w", encoding="utf-8").write("\n".join(lines) + "\n")
     json.dump(sorted(found), open("recap-etat.json", "w"), indent=0)
 
-    link = f"https://github.com/{REPO}/blob/main/recap.md"
+    link = PAGE_URL
     if old is None:
         notify("Récap vinyles activé", f"{len(found)} vinyles en stock de tes groupes (hors albums possédés). Appuie pour voir la liste.", link, prio="default")
     elif new:

@@ -82,8 +82,9 @@ def bigcartel(store):
         for o in p.get("options", []) or [{"id": 0, "name": p["name"], "sold_out": True}]:
             avail = p.get("status") != "sold-out" and not o.get("sold_out")
             name = p["name"] if o.get("name") in (None, p["name"]) else f"{p['name']} ({o['name']})"
+            img = (p.get("images") or [{}])[0].get("url", "")
             out.append((f"{store}|{p['permalink']}|{o.get('id')}", name, avail, float(p.get("price") or 0),
-                        f"https://{store}{p['url']}"))
+                        f"https://{store}{p['url']}", img))
     return out
 
 
@@ -172,7 +173,7 @@ def main():
         for d in cfg["disques"]:
             if norm(d["groupe"]) != norm(groupe):
                 continue
-            for key, name, avail, price, url in items:
+            for key, name, avail, price, url, *_ in items:
                 if norm(d["titre"]) not in norm(name) or any(norm(m) not in norm(name) for m in d.get("mots", [])):
                     continue
                 seen[key] = {"ok": avail, "name": name}
@@ -182,7 +183,7 @@ def main():
     if cfg.get("emp", True):
         for d in cfg["disques"]:
             try:
-                for key, name, avail, price, url in emp(d):
+                for key, name, avail, price, url, *_ in emp(d):
                     seen[key] = {"ok": avail, "name": name}
                     if avail and not state.get(key, {}).get("ok"):
                         alerts.append((name, "EMP", price, url))

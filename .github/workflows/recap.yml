@@ -28,7 +28,7 @@ jobs:
           git config user.name "veille-bot"
           git config user.email "veille-bot@users.noreply.github.com"
           [ -f recap.md ] || exit 0
-          git add recap.md recap-etat.json
+          git add recap.md recap-etat.json docs/data.json
           git diff --cached --quiet && exit 0
           git commit -m "récap du jour" -q
           for i in 1 2 3; do
