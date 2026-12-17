@@ -2,7 +2,7 @@
 possédés ou déjà surveillés par la veille express. Écrit recap.md et envoie une notif."""
 import hashlib, json, os, re, time
 from datetime import datetime, timezone
-from veille import norm, search, VINYL, notify, get_json, bigcartel
+from veille import norm, search, VINYL, notify, get_json, bigcartel, bandcamp
 
 NOUVEAUTE_JOURS = 30  # un album déjà possédé reste listé si la variante est en ligne depuis moins de 30 jours
 COLOR = re.compile(r"colou?r|splatter|marbl|clear|transparent|translucent|galaxy|picture|pearl|smoke|swirl|split|"
@@ -100,9 +100,12 @@ def main():
             time.sleep(0.3)
 
     # Merch officiels Big Cartel (un seul groupe par boutique)
-    for store, artist in json.load(open("watchlist.json", encoding="utf-8")).get("bigcartel", {}).items():
+    wl = json.load(open("watchlist.json", encoding="utf-8"))
+    officiels = [(s, g, bigcartel) for s, g in wl.get("bigcartel", {}).items()] + \
+                [(s, g, bandcamp) for s, g in wl.get("bandcamp", {}).items()]
+    for store, artist, lire in officiels:
         try:
-            items = bigcartel(store)
+            items = lire(store)
         except Exception as e:
             errors.append(f"{store}: {e}")
             continue
@@ -112,7 +115,7 @@ def main():
             hs = album_hashes(artist, name)
             if hs & envies or hs & deja:
                 continue
-            k = "|".join(key.split("|")[:2])
+            k = key if lire is bandcamp else "|".join(key.split("|")[:2])
             found[k] = {"groupe": artist, "titre": name, "prix": price, "url": url,
                         "couleur": is_colored(name), "core": sorted(core(artist, name)), "possede": False}
 
