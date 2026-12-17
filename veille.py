@@ -107,6 +107,12 @@ def main():
     json.dump(seen, open(STATE, "w"), ensure_ascii=False, indent=0, sort_keys=True)
     for e in errors:
         print("[ERREUR]", e)
+    bad = sorted({e.split(":")[0].split("/")[0] for e in errors})
+    ok = [b for b in cfg["boutiques"] if b not in bad]
+    with open("boutiques-statut.txt", "w", encoding="utf-8") as f:
+        f.write("Boutiques lues : " + ", ".join(ok) + "\n")
+        f.write("Boutiques en erreur : " + (", ".join(bad) or "aucune") + "\n")
+        f.write(f"Variantes suivies : {len(seen)}\n")
     print(f"{len(seen)} variantes suivies, {len(alerts)} nouvelle(s) dispo, {len(errors)} erreur(s)")
 
 

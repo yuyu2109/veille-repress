@@ -32,5 +32,5 @@ jobs:
           git config user.name "veille-bot"
           git config user.email "veille-bot@users.noreply.github.com"
           [ -f state.json ] || exit 0
-          git add state.json
+          git add state.json boutiques-statut.txt
           git diff --cached --quiet || (git commit -m "état veille" -q && git push -q)
