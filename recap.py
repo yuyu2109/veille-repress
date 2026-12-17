@@ -2,7 +2,7 @@
 possédés ou déjà surveillés par la veille express. Écrit recap.md et envoie une notif."""
 import hashlib, json, os, re, time
 from datetime import datetime, timezone
-from veille import norm, search, VINYL, notify, get_json
+from veille import norm, search, VINYL, notify, get_json, bigcartel
 
 NOUVEAUTE_JOURS = 30  # un album déjà possédé reste listé si la variante est en ligne depuis moins de 30 jours
 COLOR = re.compile(r"colou?r|splatter|marbl|clear|transparent|translucent|galaxy|picture|pearl|smoke|swirl|split|"
@@ -98,6 +98,23 @@ def main():
                                               "couleur": is_colored(t), "core": sorted(core(artist, t)),
                                               "possede": recent}
             time.sleep(0.3)
+
+    # Merch officiels Big Cartel (un seul groupe par boutique)
+    for store, artist in json.load(open("watchlist.json", encoding="utf-8")).get("bigcartel", {}).items():
+        try:
+            items = bigcartel(store)
+        except Exception as e:
+            errors.append(f"{store}: {e}")
+            continue
+        for key, name, avail, price, url in items:
+            if not avail or NOT_ALBUM.search(name):
+                continue
+            hs = album_hashes(artist, name)
+            if hs & envies or hs & deja:
+                continue
+            k = "|".join(key.split("|")[:2])
+            found[k] = {"groupe": artist, "titre": name, "prix": price, "url": url,
+                        "couleur": is_colored(name), "core": sorted(core(artist, name)), "possede": False}
 
     # Standard (noir) seulement s'il n'existe aucune variante colorée du même album en stock
     for k in [k for k, v in found.items() if not v["couleur"]]:

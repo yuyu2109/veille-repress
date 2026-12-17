@@ -73,6 +73,20 @@ def emp(disque):
     return out
 
 
+def bigcartel(store):
+    """Merch officiel Big Cartel : [(clé, nom, dispo, prix, url)] pour les vinyles."""
+    out = []
+    for p in get_json(f"https://{store}/products.json"):
+        if not VINYL.search(p.get("name", "")):
+            continue
+        for o in p.get("options", []) or [{"id": 0, "name": p["name"], "sold_out": True}]:
+            avail = p.get("status") != "sold-out" and not o.get("sold_out")
+            name = p["name"] if o.get("name") in (None, p["name"]) else f"{p['name']} ({o['name']})"
+            out.append((f"{store}|{p['permalink']}|{o.get('id')}", name, avail, float(p.get("price") or 0),
+                        f"https://{store}{p['url']}"))
+    return out
+
+
 def notify(title, body, url=None, prio="high"):
     topic = os.environ.get("NTFY_TOPIC")
     print(f"[NOTIF] {title} :: {body} {url or ''}")
@@ -124,6 +138,22 @@ def main():
                         alerts.append((name, store, price, f"https://{store}/products/{handle}?variant={v['id']}"))
             time.sleep(0.5)
 
+    for store, groupe in cfg.get("bigcartel", {}).items():
+        try:
+            items = bigcartel(store)
+        except Exception as e:
+            errors.append(f"{store}: {e}")
+            continue
+        for d in cfg["disques"]:
+            if norm(d["groupe"]) != norm(groupe):
+                continue
+            for key, name, avail, price, url in items:
+                if norm(d["titre"]) not in norm(name) or any(norm(m) not in norm(name) for m in d.get("mots", [])):
+                    continue
+                seen[key] = {"ok": avail, "name": name}
+                if avail and not state.get(key, {}).get("ok"):
+                    alerts.append((name, store, price, url))
+
     if cfg.get("emp", True):
         for d in cfg["disques"]:
             try:
@@ -151,7 +181,7 @@ def main():
     for e in errors:
         print("[ERREUR]", e)
     bad = sorted({e.split(":")[0].split("/")[0] for e in errors})
-    ok = [b for b in cfg["boutiques"] + ["www.emp-online.fr"] if b not in bad]
+    ok = [b for b in cfg["boutiques"] + list(cfg.get("bigcartel", {})) + ["www.emp-online.fr"] if b not in bad]
     with open("boutiques-statut.txt", "w", encoding="utf-8") as f:
         f.write("Boutiques lues : " + ", ".join(ok) + "\n")
         f.write("Boutiques en erreur : " + (", ".join(bad) or "aucune") + "\n")
