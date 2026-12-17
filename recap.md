@@ -189,22 +189,5 @@ Rien de nouveau aujourd'hui.
 <details><summary>Shops officiels lus</summary>
 
 - abvblw.bigcartel.com: 3 vinyle(s) vu(s), 1 en stock
-- abvblw.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://abvblw.bandcamp.com/merch, titre Client Challenge, grid 0]
-- inventanimate.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://inventanimate.bandcamp.com/merch, titre Client Challenge, grid 0]
-- northlane.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://northlane.bandcamp.com/merch, titre Client Challenge, grid 0]
-- ashenparis.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://ashenparis.bandcamp.com/merch, titre Client Challenge, grid 0]
-- blackshapemusic.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://blackshapemusic.bandcamp.com/merch, titre Client Challenge, grid 0]
-- eidolamusic.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://eidolamusic.bandcamp.com/merch, titre Client Challenge, grid 0]
-- grayscaleseason.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://grayscaleseason.bandcamp.com/merch, titre Client Challenge, grid 0]
-- ohhiroshima.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://ohhiroshima.bandcamp.com/merch, titre Client Challenge, grid 0]
-- welostthesea.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://welostthesea.bandcamp.com/merch, titre Client Challenge, grid 0]
-- thebutterflyeffect.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://thebutterflyeffect.bandcamp.com/merch, titre Client Challenge, grid 0]
-- karmanjakah.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://karmanjakah.bandcamp.com/merch, titre Client Challenge, grid 0]
-- alazka.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://alazka.bandcamp.com/merch, titre Client Challenge, grid 0]
-- breakdownofsanity.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://breakdownofsanity.bandcamp.com/merch, titre Client Challenge, grid 0]
-- iridiumbanduk.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://iridiumbanduk.bandcamp.com/merch, titre Client Challenge, grid 0]
-- hubrisband.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://hubrisband.bandcamp.com/merch, titre Client Challenge, grid 0]
-- saveus1.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://saveus1.bandcamp.com/merch, titre Client Challenge, grid 0]
-- mentalcruelty.bandcamp.com: 0 vinyle(s) vu(s), 0 en stock [HTTP 200, 3036 o, url https://mentalcruelty.bandcamp.com/merch, titre Client Challenge, grid 0]
 
 </details>
