@@ -14,6 +14,7 @@ COLOR = re.compile(r"colou?r|splatter|marbl|clear|transparent|translucent|galaxy
 FORMAT_WORDS = set("vinyl vinyle lp 2lp 2xlp 2x 12 inch 7 10 ltd limited edition colored coloured black standard "
                    "deluxe exclusive version the a of and w with".split())
 
+DEEZER_USER = 6495186921  # profil Deezer public de Romain
 REPO = os.environ.get("GITHUB_REPOSITORY", "yuyu2109/veille-repress")
 NOT_ALBUM = re.compile(r"\b(shirt|tee|hoodie|cd|cassette|tape|poster|patch|beanie|bundle|slipmat|hat|cap|zip|longsleeve|sweat)\b", re.I)
 
@@ -97,6 +98,26 @@ def is_artist(prod, artist):
     return bool(re.match(re.escape(artist.lower()) + r"\s*[-–—‘'\"(:]", raw))
 
 
+def groupes_suivis(cfg):
+    """Groupes de la collection + artistes ajoutés aux favoris Deezer depuis le 16/12 (hors favs_base)."""
+    groupes = list(cfg["groupes"])
+    vus = {norm(g) for g in groupes}
+    base = set(cfg.get("favs_base", []))
+    try:
+        url = f"https://api.deezer.com/user/{DEEZER_USER}/artists?limit=100"
+        while url:
+            page = get_json(url)
+            for a in page.get("data", []):
+                if a["id"] not in base and norm(a["name"]) not in vus:
+                    groupes.append(a["name"])
+                    vus.add(norm(a["name"]))
+                    print("Nouveau favori Deezer suivi :", a["name"])
+            url = page.get("next")
+    except Exception as e:
+        print("Favoris Deezer illisibles :", e)
+    return groupes
+
+
 def main():
     if not os.environ.get("NTFY_TOPIC"):
         print("Secret NTFY_TOPIC absent.")
@@ -104,10 +125,11 @@ def main():
     cfg = json.load(open("recap-groupes.json", encoding="utf-8"))
     shops = json.load(open("watchlist.json", encoding="utf-8"))["boutiques"]
     deja, envies = set(cfg["deja"]), set(cfg["envies"])
+    groupes = groupes_suivis(cfg)
     old = json.load(open("recap-etat.json")) if os.path.exists("recap-etat.json") else None
     found, errors = {}, []
     for store in shops:
-        for artist in cfg["groupes"]:
+        for artist in groupes:
             try:
                 prods = search(store, f"{artist} vinyl")
             except Exception as e:
