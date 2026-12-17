@@ -110,7 +110,18 @@ def main():
         except Exception as e:
             errors.append(f"{store}: {e}")
             continue
-        diag.append(f"{store}: {len(items)} vinyle(s) vu(s), {sum(1 for i in items if i[2])} en stock")
+        extra = ""
+        if not items and lire is bandcamp:
+            try:
+                import urllib.request as U
+                req = U.Request(f"https://{store}/merch", headers={"User-Agent": "Mozilla/5.0 (veille-repress)"})
+                with U.urlopen(req, timeout=20) as resp:
+                    body = resp.read().decode("utf-8", "replace")
+                    t = re.search(r"<title>([^<]*)", body)
+                    extra = f" [HTTP {resp.status}, {len(body)} o, url {resp.geturl()}, titre {t.group(1).strip()[:60] if t else '-'}, grid {body.count('merch-grid-item')}]"
+            except Exception as e:
+                extra = f" [{e}]"
+        diag.append(f"{store}: {len(items)} vinyle(s) vu(s), {sum(1 for i in items if i[2])} en stock{extra}")
         for key, name, avail, price, url in items:
             if not avail or NOT_ALBUM.search(name):
                 continue
