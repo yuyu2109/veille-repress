@@ -3,7 +3,8 @@ possédés ou déjà surveillés par la veille express. Écrit docs/data.json (p
 import hashlib, json, os, re, time
 from datetime import datetime, timezone
 import html, urllib.parse
-from veille import norm, search, VINYL, notify, get_json, bigcartel, get_html
+from veille import norm, search, VINYL, notify, get_json, bigcartel, get_html, UA
+import urllib.request
 
 LTD = re.compile(r"\bltd\b|limited|limitée|exclusive|numbered|only \d+", re.I)
 PAGE_URL = "https://yuyu2109.github.io/veille-repress/"
@@ -169,6 +170,26 @@ def woocommerce(store, artist):
     return out
 
 
+def prestashop(store, artist):
+    """Boutique PrestaShop (ex. Ciel Rouge Dijon) : vinyles neufs en stock d'un groupe -> [(clé, titre, prix, url, image)].
+    Titres au format « Groupe : Album (12'' vinyl) »."""
+    req = urllib.request.Request(f"https://{store}/?controller=search&resultsPerPage=50&s=" + urllib.parse.quote(artist),
+                                 headers={**UA, "Accept": "application/json", "X-Requested-With": "XMLHttpRequest"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        prods = json.loads(r.read().decode("utf-8")).get("products", [])
+    out = []
+    for p in prods:
+        name = html.unescape(p.get("name", ""))
+        art, _, titre = name.partition(" : ")
+        if norm(art) != norm(artist) or not titre or not p.get("add_to_cart_url"):
+            continue
+        if not re.search(r"vinyl|\blp\b", titre, re.I) or "etat-occasion" in p.get("url", ""):
+            continue
+        img = ((p.get("cover") or {}).get("large") or {}).get("url", "")
+        out.append((f"{store}|{p['id_product']}", titre, float(p.get("price_amount") or 0), p.get("url", "").split("#")[0], img))
+    return out
+
+
 def main():
     if not os.environ.get("NTFY_TOPIC"):
         print("Secret NTFY_TOPIC absent.")
@@ -226,6 +247,23 @@ def main():
         for artist in groupes:
             try:
                 items = woocommerce(store, artist)
+            except Exception as e:
+                errors.append(f"{store}: {e}")
+                break
+            for key, name, price, url, img in items:
+                hs = album_hashes(artist, name)
+                if hs & envies or hs & deja:
+                    continue
+                found[key] = {"groupe": artist, "titre": name, "prix": price, "url": url,
+                              "couleur": is_colored(name), "core": sorted(core(artist, name)),
+                              "possede": False, "image": img, "officiel": False}
+            time.sleep(0.3)
+
+    # Boutiques PrestaShop (disquaires)
+    for store in wl.get("prestashop", []):
+        for artist in groupes:
+            try:
+                items = prestashop(store, artist)
             except Exception as e:
                 errors.append(f"{store}: {e}")
                 break
