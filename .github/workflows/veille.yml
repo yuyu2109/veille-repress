@@ -4,7 +4,7 @@ on:
     - cron: "37 */3 * * *"   # secours : le vrai rythme (5 min) vient de cron-job.org
   push:
     branches: [main]
-    paths: ["watchlist.json", "veille.py", ".github/workflows/veille.yml"]
+    paths: ["watchlist.json", "veille.py", "discogs.py", ".github/workflows/veille.yml"]
   workflow_dispatch:
     inputs:
       test:
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   veille:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,18 +28,25 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: python3 veille.py ${{ inputs.test && '--test' || '' }}
+      - name: Occasions Discogs (une fois par heure)
+        if: ${{ !inputs.test }}
+        continue-on-error: true
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 discogs.py ${{ github.event_name == 'push' && '--force' || '' }}
       - name: Sauver l'état
         if: ${{ !inputs.test }}
         run: |
           git config user.name "veille-bot"
           git config user.email "veille-bot@users.noreply.github.com"
           [ -f state.json ] || exit 0
+          F="state.json boutiques-statut.txt"; [ -f discogs-etat.json ] && F="$F discogs-etat.json"
           # Fichiers générés : on repart toujours de main à jour et on réécrit nos versions (pas de conflit possible)
-          mkdir -p /tmp/out && cp --parents state.json boutiques-statut.txt /tmp/out/
+          mkdir -p /tmp/out && cp --parents $F /tmp/out/
           for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
             cp -r /tmp/out/. .
-            git add state.json boutiques-statut.txt
+            git add $F
             git diff --cached --quiet && exit 0
             git commit -m "état veille" -q && git push -q origin HEAD:main && exit 0
             sleep 5

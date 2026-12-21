@@ -77,5 +77,64 @@
   ],
   "prestashop": [
     "www.ciel-rouge.fr"
+  ],
+  "discogs": [
+    {
+      "a": "Invent Animate",
+      "t": "Stillworld",
+      "master": 1066857,
+      "mots": [
+        "black smoke",
+        "white w/ blue"
+      ]
+    },
+    {
+      "a": "Invent Animate",
+      "t": "Heavener",
+      "master": 3020666,
+      "mots": [
+        "deluxe"
+      ]
+    },
+    {
+      "a": "Above, Below",
+      "t": "I Guess It Was Nowhere",
+      "master": 4173865
+    },
+    {
+      "a": "Silent Planet",
+      "t": "The Night God Slept",
+      "master": 865989
+    },
+    {
+      "a": "Silent Planet",
+      "t": "Everything Was Sound",
+      "master": 1022569
+    },
+    {
+      "a": "Silent Planet",
+      "t": "When the End Began",
+      "master": 1448144
+    },
+    {
+      "a": "Silent Planet",
+      "t": "Iridescent",
+      "master": 2380138
+    },
+    {
+      "a": "Currents",
+      "t": "The Place I Feel Safest",
+      "master": 1277921
+    },
+    {
+      "a": "Currents",
+      "t": "I Let the Devil In",
+      "master": 1544020
+    },
+    {
+      "a": "Currents",
+      "t": "The Death We Seek",
+      "master": 3085023
+    }
   ]
 }
