@@ -1,6 +1,6 @@
 """Veille Discogs (toutes les heures) : occasions des albums de la liste d'envies.
 Alerte quand un nouvel exemplaire d'un pressage suivi est mis en vente, ou que son prix
-le plus bas passe sous le budget. Discogs ne donne pas le port : le prix est « hors port »."""
+le plus bas passe sous le budget. Discogs ne donne pas le port : le prix est « hors port ». Jeton Discogs : secret DISCOGS_TOKEN."""
 import json, os, re, sys, time, urllib.request
 from datetime import datetime, timezone
 from veille import notify
