@@ -1,7 +1,7 @@
 name: Veille repress
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "37 */3 * * *"   # secours : le vrai rythme (5 min) vient de cron-job.org
   push:
     branches: [main]
     paths: ["watchlist.json", "veille.py", ".github/workflows/veille.yml"]
