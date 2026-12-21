@@ -88,6 +88,7 @@ def write_page(found, new, gone, errors):
                       "couleur": v["couleur"], "ltd": bool(LTD.search(v["titre"])), "nouveau": k in new,
                       "possede": v["possede"], "officiel": v.get("officiel", False)})
     data = {"date": time.strftime("%d/%m/%Y"), "heure": time.strftime("%H:%M", time.gmtime()),
+            "maj": f"{time.time():.0f}",  # repère unique : send_notifs.py attend que la page en ligne l'affiche
             "items": items, "plus_en_stock": len(gone),
             "erreurs": sorted({e.split(":")[0] for e in errors})}
     json.dump(data, open("docs/data.json", "w", encoding="utf-8"), ensure_ascii=False)

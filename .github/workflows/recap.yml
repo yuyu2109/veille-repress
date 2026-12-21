@@ -4,7 +4,7 @@ on:
     - cron: "47 9 * * *"   # secours si cron-job.org (9h17 Paris) ne passe pas ; sans nouveauté, pas de notif
   push:
     branches: [main]
-    paths: ["recap.py", "sorties.py", "recap-groupes.json", ".github/workflows/recap.yml"]
+    paths: ["recap.py", "sorties.py", "send_notifs.py", "recap-groupes.json", ".github/workflows/recap.yml"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,10 +23,12 @@ jobs:
         continue-on-error: true
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NOTIF_FILE: /tmp/notifs.jsonl
         run: python3 sorties.py
       - name: Chercher les vinyles en stock
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NOTIF_FILE: /tmp/notifs.jsonl
         run: python3 recap.py
       - name: Sauver le récap
         run: |
@@ -44,3 +46,8 @@ jobs:
             sleep 5
           done
           echo "Sauvegarde impossible"; exit 1
+      - name: Notifier (une fois la page en ligne à jour)
+        if: always()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 send_notifs.py /tmp/notifs.jsonl

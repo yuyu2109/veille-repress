@@ -91,6 +91,11 @@ def bigcartel(store):
 def notify(title, body, url=None, prio="high"):
     topic = os.environ.get("NTFY_TOPIC")
     print(f"[NOTIF] {title} :: {body} {url or ''}")
+    if os.environ.get("NOTIF_FILE"):
+        # Notif différée : envoyée par send_notifs.py une fois la page web à jour
+        with open(os.environ["NOTIF_FILE"], "a", encoding="utf-8") as f:
+            f.write(json.dumps({"title": title, "body": body, "url": url, "prio": prio}, ensure_ascii=False) + "\n")
+        return
     if not topic:
         return
     headers = {"Title": title.encode("utf-8"), "Priority": prio, "Tags": "cd,rotating_light"}
