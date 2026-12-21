@@ -50,6 +50,11 @@
   .meta { margin-top: auto; display: flex; justify-content: space-between; gap: 6px; font-size: 12.5px; color: var(--dim); padding-top: 6px; }
   .price { color: var(--txt); font-weight: 700; white-space: nowrap; }
   .empty { color: var(--dim); padding: 10px 0; }
+  #annonces { max-width: 1200px; margin: auto; padding: 0 16px; }
+  .ann { display: flex; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line);
+         border-radius: 10px; padding: 8px; color: inherit; text-decoration: none; margin-bottom: 8px; }
+  .ann img { width: 48px; height: 48px; border-radius: 6px; object-fit: cover; flex: none; background: #26262c; }
+  .ann .t { font-size: 14px; } .ann .d { font-size: 12.5px; color: var(--dim); }
   footer { color: var(--dim); font-size: 12px; text-align: center; padding: 20px; }
 </style>
 </head>
@@ -71,6 +76,7 @@
   <span class="chip" data-f="ltd">Éditions limitées</span>
   <span class="chip" data-f="officiel">Shops officiels</span>
 </div></div>
+<section id="annonces"></section>
 <main id="main"></main>
 <footer>Mis à jour chaque matin par le robot veille-repress. Albums déjà possédés masqués (sauf variante récente 🔁).</footer>
 <script>
@@ -144,6 +150,20 @@ function render() {
   if (hidden) html += `<div class="empty">${hidden} disque(s) masqué(s) · <button class="unhide" id="unhide">tout réafficher</button></div>`;
   main.innerHTML = html;
 }
+
+// Annonces de sorties des 30 derniers jours (sorties.py)
+fetch("sorties.json?" + Date.now()).then(r => r.json()).then(list => {
+  const lim = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const recent = list.filter(x => x.date >= lim);
+  if (!recent.length) return;
+  const fr = d => d ? d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4) : "";
+  document.getElementById("annonces").innerHTML = `<h2>📢 Sorties annoncées <small>30 derniers jours</small></h2>` +
+    recent.map(x => `<a class="ann" href="${esc(x.url)}" target="_blank" rel="noopener">
+      ${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : ""}
+      <div><div class="t"><b>${esc(x.a)}</b> – ${esc(x.t)}</div>
+      <div class="d">${x.type === "ep" ? "EP" : "Album"} · ${x.sortie > today ? "sortie le " + fr(x.sortie) : "sorti le " + fr(x.sortie)} · repéré le ${fr(x.date)}</div></div></a>`).join("");
+}).catch(() => {});
 
 fetch("data.json?" + Date.now()).then(r => r.json()).then(d => {
   DATA = d;
