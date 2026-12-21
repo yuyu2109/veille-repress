@@ -33,6 +33,7 @@ jobs:
         continue-on-error: true
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
         run: python3 discogs.py ${{ github.event_name == 'push' && '--force' || '' }}
       - name: Sauver l'état
         if: ${{ !inputs.test }}

@@ -14,9 +14,12 @@ ETAT = "discogs-etat.json"
 def get(path):
     for essai in range(3):
         try:
-            req = urllib.request.Request(API + path, headers=UA)
+            h = dict(UA)
+            if os.environ.get("DISCOGS_TOKEN"):
+                h["Authorization"] = "Discogs token=" + os.environ["DISCOGS_TOKEN"]
+            req = urllib.request.Request(API + path, headers=h)
             with urllib.request.urlopen(req, timeout=30) as r:
-                time.sleep(2.6)  # sans compte : 25 requêtes / minute
+                time.sleep(1.1 if "Authorization" in h else 2.6)  # 60 / 25 requêtes par minute
                 return json.loads(r.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             if e.code == 429:
@@ -71,5 +74,8 @@ def main():
 if __name__ == "__main__":
     if not os.environ.get("NTFY_TOPIC"):
         print("Secret NTFY_TOPIC absent.")
+        sys.exit(0)
+    if not os.environ.get("DISCOGS_TOKEN"):
+        print("Secret DISCOGS_TOKEN absent : Discogs refuse les robots sans jeton.")
         sys.exit(0)
     main()
