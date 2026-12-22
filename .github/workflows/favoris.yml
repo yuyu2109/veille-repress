@@ -1,7 +1,7 @@
 name: Groupes que tu écoutes
 on:
   schedule:
-    - cron: "23 4 * * *"   # la nuit, loin du récap de 9h17 ; un passage sauté n'est pas grave
+    - cron: "23 4 * * *"   # secours (GitHub a parfois des heures de retard) : le vrai départ est donné par veille.yml vers 5 h, heure de Paris
   push:
     branches: [main]
     paths: ["favoris.py", ".github/workflows/favoris.yml"]
@@ -19,19 +19,50 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main  # sinon un passage resté en file repart de l'état du moment où il a été demandé
+      - name: Déjà fait aujourd'hui ?
+        id: fait
+        run: |
+          python3 - <<'FIN' >> "$GITHUB_OUTPUT"
+          import json
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          jour = datetime.now(ZoneInfo("Europe/Paris")).strftime("%d/%m/%Y")
+          for cle, f in (("favoris", "favoris"), ("recap", "data")):
+              print(f"{cle}={'oui' if json.load(open(f'docs/{f}.json', encoding='utf-8')).get('date') == jour else 'non'}")
+          FIN
       - name: Chercher les vinyles en stock
+        id: recherche
+        if: ${{ github.event_name != 'schedule' || steps.fait.outputs.favoris == 'non' }}
         run: python3 -u favoris.py
+      - name: Préparer la notif (seulement si le récap du jour est déjà parti, sinon il s'en charge)
+        if: ${{ steps.recherche.outcome == 'success' && steps.fait.outputs.recap == 'oui' }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NOTIF_FILE: /tmp/notifs.jsonl
+        run: python3 favoris_notif.py
       - name: Sauver
+        if: ${{ steps.recherche.outcome == 'success' }}
         run: |
           git config user.name "veille-bot"
           git config user.email "veille-bot@users.noreply.github.com"
-          cp docs/favoris.json /tmp/favoris.json
+          mkdir -p /tmp/out && cp --parents docs/favoris.json /tmp/out/
+          [ -n "$(git status --porcelain favoris-notif.json)" ] && cp favoris-notif.json /tmp/out/
           for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
-            cp /tmp/favoris.json docs/favoris.json
-            git add docs/favoris.json
+            cp -r /tmp/out/. .
+            git add docs/favoris.json favoris-notif.json
             git diff --cached --quiet && exit 0
             git commit -m "groupes écoutés du jour" -q && git push -q origin HEAD:main && exit 0
             sleep 5
           done
           echo "Sauvegarde impossible"; exit 1
+      - name: Notifier (une fois la page en ligne)
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          [ -s /tmp/notifs.jsonl ] || exit 0
+          sleep 75
+          python3 send_notifs.py /tmp/notifs.jsonl
+          [ -n "$(git status --porcelain notifs-attente.jsonl)" ] || exit 0
+          git add notifs-attente.jsonl && git commit -m "notifs en attente" -q
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done

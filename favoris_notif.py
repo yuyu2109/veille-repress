@@ -1,5 +1,6 @@
 """Notif du matin : ajoute au récap les vinyles limités ou colorés apparus dans docs/favoris.json
-(écrit la nuit par favoris.py) depuis la dernière notif. Lancé par recap.yml, juste après recap.py."""
+(écrit la nuit par favoris.py) depuis la dernière notif. Lancé par recap.yml, juste après recap.py ;
+si favoris.py finit après le récap du jour, favoris.yml le lance lui-même et la notif part seule."""
 import json, os, re
 from veille import norm, notify
 from exclus import exclus

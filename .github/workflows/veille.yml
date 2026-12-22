@@ -13,6 +13,7 @@ on:
         default: false
 permissions:
   contents: write
+  actions: write   # pour lancer favoris.yml
 concurrency:
   group: veille
   cancel-in-progress: false
@@ -43,6 +44,16 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
         run: python3 discogs.py ${{ github.event_name == 'push' && '--force' || '' }}
+      - name: Lancer la recherche de nuit (une fois par jour, dès 5 h l'hiver, 6 h l'été)
+        if: ${{ !inputs.test }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          H=$(date -u +%-H); [ "$H" -ge 4 ] && [ "$H" -lt 9 ] || exit 0
+          N=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/favoris.yml/runs?created=%3E%3D$(date -u +%F)T04:00:00Z" --jq .total_count)
+          [ "$N" = 0 ] && gh workflow run favoris.yml --repo "$GITHUB_REPOSITORY" --ref main
+          exit 0
       - name: Sauver l'état
         if: ${{ !inputs.test }}
         run: |
