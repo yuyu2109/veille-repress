@@ -4,6 +4,7 @@ Robots GitHub Actions gratuits, avec notifications push sur l'appli **ntfy** (ca
 
 ## `veille.yml` (toutes les 5 min)
 - `veille.py` : alerte dès qu'un disque de `watchlist.json` (`disques`, `mots` = filtre de variante) passe en stock dans les boutiques Shopify, EMP et Big Cartel.
+- `eclair.py` : vinyle d'un groupe suivi (hors exclus et possédés) tout juste mis en vente ou revenu en stock, d'après les 250 derniers produits de chaque boutique Shopify. Anciens favoris : éditions limitées ou colorées seulement.
 - `discogs.py` (une fois par heure, secret `DISCOGS_TOKEN`) : pressages vinyle des masters de `watchlist.json` (`discogs`) ; alerte sur nouvel exemplaire en vente ou prix ≤ 80 € (hors port).
 
 ## `exclus.yml` (à l'ouverture d'un ticket)
@@ -23,4 +24,4 @@ Page web : https://yuyu2109.github.io/veille-repress/
 ## Fichiers
 - `watchlist.json` : `disques`, `discogs`, `boutiques` (Shopify), `woocommerce`, `prestashop`, `bigcartel`, `officiels` (badge Officiel).
 - `recap-groupes.json` : groupes suivis, envies et empreintes des albums possédés (régénéré par la tâche du samedi).
-- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `docs/exclus.json`, `favoris-notif.json`.
+- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `eclair-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `docs/exclus.json`, `favoris-notif.json`.

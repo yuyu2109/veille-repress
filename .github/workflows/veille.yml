@@ -4,7 +4,7 @@ on:
     - cron: "37 */3 * * *"   # secours : le vrai rythme (5 min) vient de cron-job.org
   push:
     branches: [main]
-    paths: ["watchlist.json", "veille.py", "discogs.py", ".github/workflows/veille.yml"]
+    paths: ["watchlist.json", "veille.py", "discogs.py", "eclair.py", ".github/workflows/veille.yml"]
   workflow_dispatch:
     inputs:
       test:
@@ -24,6 +24,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Sorties éclair de tous les groupes
+        if: ${{ !inputs.test }}
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 eclair.py
       - name: Vérifier les stocks
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
@@ -42,6 +49,7 @@ jobs:
           git config user.email "veille-bot@users.noreply.github.com"
           [ -f state.json ] || exit 0
           F="state.json boutiques-statut.txt"; [ -f discogs-etat.json ] && F="$F discogs-etat.json"
+          [ -f eclair-etat.json ] && F="$F eclair-etat.json"
           # Fichiers générés : on repart toujours de main à jour et on réécrit nos versions (pas de conflit possible)
           mkdir -p /tmp/out && cp --parents $F /tmp/out/
           for i in 1 2 3 4; do
