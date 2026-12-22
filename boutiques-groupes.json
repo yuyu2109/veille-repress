@@ -8,14 +8,49 @@
   "g": "August Burns Red",
   "type": "shopify"
  },
+ "awakethedreamer.band": {
+  "auto": "2026-12-22",
+  "g": "Awake the Dreamer",
+  "type": "shopify"
+ },
  "bleedfromwithin.com": {
   "auto": "2026-12-22",
   "g": "Bleed From Within",
   "type": "shopify"
  },
+ "breakdownofsanity.myshopify.com": {
+  "auto": "2026-12-22",
+  "g": "Breakdown of Sanity",
+  "type": "shopify"
+ },
+ "breakingbenjaminstore.com": {
+  "auto": "2026-12-22",
+  "g": "Breaking Benjamin",
+  "type": "shopify"
+ },
+ "dreamwakeofficial.com": {
+  "auto": "2026-12-22",
+  "g": "Dreamwake",
+  "type": "shopify"
+ },
+ "fitforakingband.com": {
+  "auto": "2026-12-22",
+  "g": "Fit For A King",
+  "type": "shopify"
+ },
+ "grayscaleseason.bigcartel.com": {
+  "auto": "2026-12-22",
+  "g": "Grayscale Season",
+  "type": "bigcartel"
+ },
  "holdingabsence.com": {
   "auto": "2026-12-22",
   "g": "Holding Absence",
+  "type": "shopify"
+ },
+ "landmvrks.shop": {
+  "auto": "2026-12-22",
+  "g": "Landmvrks",
   "type": "shopify"
  },
  "lornashoreband.com": {
@@ -32,13 +67,38 @@
   "g": "Bullet for My Valentine",
   "type": "shopify"
  },
+ "merch.fromashestonew.com": {
+  "auto": "2026-12-22",
+  "g": "From Ashes to New",
+  "type": "shopify"
+ },
+ "merch.starsetonline.com": {
+  "auto": "2026-12-22",
+  "g": "Starset",
+  "type": "shopify"
+ },
  "mirarband.com": {
   "g": "Mirar",
   "type": "shopify"
  },
+ "ofvirtueband.com": {
+  "auto": "2026-12-22",
+  "g": "Of Virtue",
+  "type": "shopify"
+ },
+ "portnoir.bigcartel.com": {
+  "auto": "2026-12-22",
+  "g": "Port Noir",
+  "type": "bigcartel"
+ },
  "riseagainstshop.eu": {
   "auto": "2026-12-22",
   "g": "Rise Against",
+  "type": "shopify"
+ },
+ "ry-x-tmc.myshopify.com": {
+  "auto": "2026-12-22",
+  "g": "RY X",
   "type": "shopify"
  },
  "shop.alltband.com": {
@@ -53,6 +113,26 @@
  "spiritbox.com": {
   "auto": "2026-12-22",
   "g": "Spiritbox",
+  "type": "shopify"
+ },
+ "store.aperfectcircle.com": {
+  "auto": "2026-12-22",
+  "g": "A Perfect Circle",
+  "type": "shopify"
+ },
+ "store.blackshape.band": {
+  "auto": "2026-12-22",
+  "g": "Blackshape",
+  "type": "shopify"
+ },
+ "store.systemofadown.com": {
+  "auto": "2026-12-22",
+  "g": "System of a Down",
+  "type": "shopify"
+ },
+ "world.symlmusic.store": {
+  "auto": "2026-12-22",
+  "g": "SYML",
   "type": "shopify"
  },
  "www.annisokay.com": {
