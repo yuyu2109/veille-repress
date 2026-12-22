@@ -12,11 +12,12 @@ Robots GitHub Actions gratuits, avec notifications push sur l'appli **ntfy** (ca
 - `send_notifs.py` : envoie les notifs seulement quand la page en ligne est à jour.
 
 ## `favoris.yml` (chaque nuit)
-- `favoris.py` : vinyles en stock des favoris Deezer sans disque dans la collection (anciens favoris, `favs_base`), boutiques européennes seulement → vue « Groupes que tu écoutes » de la page (`#ecoute`). Aucune notif.
+- `favoris.py` : vinyles en stock des favoris Deezer sans disque dans la collection (anciens favoris, `favs_base`), boutiques européennes seulement → vue « Groupes que tu écoutes » de la page (`#ecoute`).
+- `favoris_notif.py` (lancé par `recap.yml`) : une notif groupée le matin pour les nouveautés limitées ou colorées.
 
 Page web : https://yuyu2109.github.io/veille-repress/
 
 ## Fichiers
 - `watchlist.json` : `disques`, `discogs`, `boutiques` (Shopify), `woocommerce`, `prestashop`, `bigcartel`, `officiels` (badge Officiel).
 - `recap-groupes.json` : groupes suivis, envies et empreintes des albums possédés (régénéré par la tâche du samedi).
-- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`.
+- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `favoris-notif.json`.

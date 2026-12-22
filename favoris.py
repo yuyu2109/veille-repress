@@ -1,6 +1,6 @@
 """Groupes que tu écoutes (chaque jour) : vinyles EN STOCK des favoris Deezer qui ne sont pas
 encore suivis par le récap (anciens favoris, sans disque dans la collection).
-Écrit docs/favoris.json, lu par la page. Aucune notif."""
+Écrit docs/favoris.json, lu par la page ; la notif du matin est faite par favoris_notif.py."""
 import json, os, time
 from concurrent.futures import ThreadPoolExecutor
 from veille import norm, search, VINYL, get_json

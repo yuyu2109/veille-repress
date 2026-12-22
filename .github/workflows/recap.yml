@@ -30,17 +30,23 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NOTIF_FILE: /tmp/notifs.jsonl
         run: python3 recap.py
+      - name: Nouveautés des groupes écoutés
+        continue-on-error: true
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NOTIF_FILE: /tmp/notifs.jsonl
+        run: python3 favoris_notif.py
       - name: Sauver le récap
         run: |
           git config user.name "veille-bot"
           git config user.email "veille-bot@users.noreply.github.com"
           [ -f docs/data.json ] || exit 0
           # Fichiers générés : on repart toujours de main à jour et on réécrit nos versions (pas de conflit possible)
-          mkdir -p /tmp/out && cp --parents recap-etat.json docs/data.json sorties-etat.json docs/sorties.json /tmp/out/
+          mkdir -p /tmp/out && cp --parents recap-etat.json docs/data.json sorties-etat.json docs/sorties.json favoris-notif.json /tmp/out/
           for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
             cp -r /tmp/out/. .
-            git add recap-etat.json docs/data.json sorties-etat.json docs/sorties.json
+            git add recap-etat.json docs/data.json sorties-etat.json docs/sorties.json favoris-notif.json
             git diff --cached --quiet && exit 0
             git commit -m "récap du jour" -q && git push -q origin HEAD:main && exit 0
             sleep 5
