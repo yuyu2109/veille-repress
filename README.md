@@ -27,4 +27,4 @@ Page web : https://yuyu2109.github.io/veille-repress/
 ## Fichiers
 - `watchlist.json` : `disques`, `discogs`, `boutiques` (Shopify), `woocommerce`, `prestashop`, `bigcartel`, `officiels` (badge Officiel).
 - `recap-groupes.json` : groupes suivis, envies et empreintes des albums possédés (régénéré par la tâche du samedi).
-- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `eclair-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `docs/exclus.json`, `favoris-notif.json`.
+- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `eclair-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `notifs-attente.jsonl`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `docs/exclus.json`, `favoris-notif.json`.

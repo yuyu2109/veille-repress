@@ -57,4 +57,9 @@ jobs:
         if: always()
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-        run: python3 send_notifs.py /tmp/notifs.jsonl
+        run: |
+          python3 send_notifs.py /tmp/notifs.jsonl
+          # Notifs refusées par ntfy : renvoyées par le prochain passage de veille.yml
+          [ -n "$(git status --porcelain notifs-attente.jsonl)" ] || exit 0
+          git add notifs-attente.jsonl && git commit -m "notifs en attente" -q
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done

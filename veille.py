@@ -5,6 +5,7 @@ import json, os, re, sys, time, urllib.parse, urllib.request
 UA = {"User-Agent": "Mozilla/5.0 (veille-repress)", "Accept": "application/json"}
 VINYL = re.compile(r"\b(vinyls?|vinyles?|(?:\d ?x? ?)?lps?|12 inch)\b|\b(?:\dx)?1[02](?:\"|''|”|in\b)", re.I)
 STATE = "state.json"
+ATTENTE = "notifs-attente.jsonl"  # notifs refusées par ntfy (429 : quota partagé des serveurs GitHub), renvoyées au passage suivant
 
 
 def norm(s):
@@ -103,7 +104,25 @@ def notify(title, body, url=None, prio="high"):
         headers["Click"] = url
     req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode("utf-8"),
                                  headers=headers, method="POST")
-    urllib.request.urlopen(req, timeout=20).read()
+    for pause in (4, 12, 0):
+        try:
+            urllib.request.urlopen(req, timeout=20).read()
+            return
+        except OSError as e:
+            print("[ERREUR] ntfy", e)
+            time.sleep(pause)
+    with open(ATTENTE, "a", encoding="utf-8") as f:
+        f.write(json.dumps({"title": title, "body": body, "url": url, "prio": prio}, ensure_ascii=False) + "\n")
+
+
+def renvoyer():
+    """Notifs restées en attente ; celles qui échouent encore retournent dans le fichier."""
+    if not os.path.exists(ATTENTE):
+        return
+    lignes = open(ATTENTE, encoding="utf-8").read().splitlines()
+    open(ATTENTE, "w").close()
+    for n in map(json.loads, lignes):
+        notify(n["title"], n["body"], n.get("url"), prio=n.get("prio", "high"))
 
 
 def main():
@@ -116,12 +135,13 @@ def main():
     cfg = json.load(open("watchlist.json", encoding="utf-8"))
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     first_run = not state
+    renvoyer()
     seen, alerts, errors = {}, [], []
 
     for store in cfg["boutiques"]:
         for d in cfg["disques"]:
             try:
-                prods = search(store, f"{d['groupe']} {d['titre']}")
+                prods = search(store, " ".join([d["groupe"], d["titre"], *d.get("mots", [])]))
             except Exception as e:
                 errors.append(f"{store}: {e}")
                 break  # boutique injoignable : on passe à la suivante
