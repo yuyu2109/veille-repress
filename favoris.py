@@ -11,6 +11,8 @@ PAGE = "docs/favoris.json"
 # Boutiques européennes seulement : ces groupes sont des idées, pas une veille complète
 SHOPIFY = ["www.impericon.com", "kingsroadmerch.eu", "europe.unfdstore.com"]
 ECHECS_MAX = 3  # erreurs de suite avant d'abandonner une boutique
+# Autres groupes au nom presque identique : début de titre à ignorer
+HOMONYMES = ("barren?",)  # punk français, rien à voir avec BARREN
 
 
 def favoris(cfg, suivis):
@@ -86,6 +88,8 @@ def main():
         if panne:
             pannes.append(store)
         for artist, (_, titre, prix, url, image) in lus:
+            if titre.lower().startswith(HOMONYMES):
+                continue
             if album_hashes(artist, titre, album=titre.split(" – ")[0] if store == "emp" else None) & exclus:
                 continue
             couleur = is_colored(titre) or (store == "emp" and "(" in titre)
