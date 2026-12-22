@@ -9,7 +9,7 @@ from veille import notify
 
 API = "https://api.discogs.com"
 UA = {"User-Agent": "veille-repress/1.0 +https://github.com/yuyu2109/veille-repress"}
-BUDGET = 80  # € tout compris max (règle de Romain)
+BUDGET = 90  # € tout compris max (Romain, 22/12/2026 : marge pour négocier)
 PORT = 15  # € estimés, volontairement prudents : l'API ne donne pas le port (seulement par annonce, dont elle ne donne pas la liste)
 AUTRES = ("GBP", "USD", "AUD", "CAD", "JPY", "CHF", "SEK", "NZD")
 BAISSE = 0.95  # en dessous de 5 %, c'est le taux de change qui bouge, pas le vendeur
