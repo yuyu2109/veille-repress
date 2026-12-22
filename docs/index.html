@@ -147,7 +147,7 @@ function attente() {
   el.hidden = !L.length;
   if (!L.length) return;
   const envoye = L.every(o => o.s);
-  const corps = L.map(o => `- ${o.x ? "exclure" : "remettre"} : ${o.nom}`).join("\n") + "\n\nAppuie sur le bouton vert pour valider. Le robot fermera ce ticket tout seul.";
+  const corps = L.map(o => `- ${o.x ? "exclure" : "remettre"} : ${o.nom}`).join("\n") + "\n\nAppuie sur le bouton vert pour valider, puis reviens sur la page. Rien d'autre à faire.";
   const url = `https://github.com/yuyu2109/veille-repress/issues/new?title=${encodeURIComponent("Groupes suivis : " + L.length + " changement(s)")}&body=${encodeURIComponent(corps)}`;
   el.innerHTML = `<span>${envoye ? "Ticket ouvert. Une fois validé, compte 1 à 2 min." : L.length + (L.length > 1 ? " changements" : " changement") + " à envoyer au robot"}</span>
     <a href="${esc(url)}" target="_blank" rel="noopener">${envoye ? "Rouvrir" : "Valider sur GitHub"}</a>`;
