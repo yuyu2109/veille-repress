@@ -18,7 +18,7 @@ FORMAT_WORDS = set("vinyl vinyle lp 2lp 2xlp 2x 12 inch 7 10 ltd limited edition
 
 DEEZER_USER = 6495186921  # profil Deezer public de Romain
 REPO = os.environ.get("GITHUB_REPOSITORY", "yuyu2109/veille-repress")
-NOT_ALBUM = re.compile(r"\b(shirt|tee|hoodie|cd|cassette|tape|poster|patch|beanie|bundle|slipmat|hat|cap|zip|longsleeve|sweat)\b", re.I)
+NOT_ALBUM = re.compile(r"\b(shirt|tee|hoodie|cd|cassette|tape|poster|patch|beanie|bundle|slipmat|hat|cap|zip|longsleeve|sweat|decal|banner|slip mat|turntable|keychain|tote|figure|(?<!\+ )(?:auto-?collant|sticker)s?)\b", re.I)
 
 
 def h(a, t):
