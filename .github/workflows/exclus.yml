@@ -37,4 +37,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           N: ${{ github.event.issue.number }}
-        run: gh issue close "$N" -R "$GITHUB_REPOSITORY" -c "C'est noté, la page sera à jour dans une minute environ."
+        run: gh issue close "$N" -R "$GITHUB_REPOSITORY"
