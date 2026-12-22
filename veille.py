@@ -100,7 +100,7 @@ def notify(title, body, url=None, prio="high"):
     if not topic:
         return
     headers = {"Title": title.encode("utf-8"), "Priority": prio, "Tags": "cd,rotating_light",
-               "Icon": "https://yuyu2109.github.io/veille-repress/icon-192.png?v=2"}
+               "Icon": "https://yuyu2109.github.io/veille-repress/icon-192.png?v=3"}
     if url:
         headers["Click"] = url
     req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=body.encode("utf-8"),
