@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main  # sinon un passage resté en file repart de l'état du moment où il a été demandé
           fetch-depth: 0
       - name: Sorties éclair de tous les groupes
         if: ${{ !inputs.test }}

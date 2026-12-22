@@ -17,6 +17,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # sinon un passage resté en file repart de l'état du moment où il a été demandé
       - name: Chercher les boutiques officielles
         env:
           DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}

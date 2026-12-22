@@ -18,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main  # sinon un passage resté en file repart de l'état du moment où il a été demandé
           fetch-depth: 0
       - name: Annonces de sorties (Deezer)
         continue-on-error: true
