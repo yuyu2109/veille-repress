@@ -15,8 +15,8 @@ Robots GitHub Actions gratuits, avec notifications push sur l'appli **ntfy** (ca
 - `send_notifs.py` : envoie les notifs seulement quand la page en ligne est à jour.
 
 ## `favoris.yml` (chaque nuit)
-- `favoris.py` : vinyles en stock des favoris Deezer sans disque dans la collection (anciens favoris, `favs_base`), boutiques européennes seulement → vue « Groupes que tu écoutes » de la page (`#ecoute`).
-- `favoris_notif.py` (lancé par `recap.yml`) : une notif groupée le matin pour les nouveautés limitées ou colorées.
+- `favoris.py` : vinyles en stock des favoris Deezer sans disque dans la collection (anciens favoris, `favs_base`), boutiques européennes seulement → mêlés au récap sur la page (filtre « Autres favoris Deezer »).
+- `favoris_notif.py` (lancé par `recap.yml`) : ajoute leurs nouveautés limitées ou colorées à la notif du récap.
 
 Page web : https://yuyu2109.github.io/veille-repress/
 

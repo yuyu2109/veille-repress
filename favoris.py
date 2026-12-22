@@ -1,7 +1,7 @@
 """Groupes que tu écoutes (chaque jour) : vinyles EN STOCK des favoris Deezer qui ne sont pas
 encore suivis par le récap (anciens favoris, sans disque dans la collection).
 Écrit docs/favoris.json, lu par la page ; la notif du matin est faite par favoris_notif.py."""
-import json, os, time
+import json, os, time, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from veille import norm, search, VINYL, get_json
 from exclus import exclus
@@ -12,6 +12,7 @@ PAGE = "docs/favoris.json"
 # Boutiques européennes seulement : ces groupes sont des idées, pas une veille complète
 SHOPIFY = ["www.impericon.com", "kingsroadmerch.eu", "europe.unfdstore.com"]
 ECHECS_MAX = 3  # erreurs de suite avant d'abandonner une boutique
+PAUSE_SHOPIFY = 1.5  # Shopify limite le total des requêtes, toutes boutiques confondues
 # Autres groupes au nom presque identique : début de titre à ignorer
 HOMONYMES = ("barren?",)  # punk français, rien à voir avec BARREN
 
@@ -55,19 +56,32 @@ def sources(wl):
     return src
 
 
+def patienter(chercher, artist):
+    """Boutique qui demande de ralentir (429) : on attend le délai demandé, trois fois au plus."""
+    for essai in range(3):
+        try:
+            return chercher(artist)
+        except urllib.error.HTTPError as e:
+            if e.code != 429:
+                raise
+            delai = e.headers.get("Retry-After", "")
+            time.sleep(min(int(delai) if delai.isdigit() else 30 * (essai + 1), 120))
+    return chercher(artist)
+
+
 def parcourir(store, chercher, groupes):
     """Cherche tous les groupes dans une boutique -> ([(groupe, article)], en panne ?)"""
     lus, echecs = [], 0
     for artist in groupes:
         try:
-            lus += [(artist, it) for it in chercher(artist)]
+            lus += [(artist, it) for it in patienter(chercher, artist)]
             echecs = 0
         except Exception as e:
             print("[ERREUR]", store, artist, e)
             echecs += 1
             if echecs >= ECHECS_MAX:
                 return lus, True
-        time.sleep(0.3)
+        time.sleep(PAUSE_SHOPIFY if store in SHOPIFY else 0.3)
     return lus, False
 
 
@@ -81,10 +95,11 @@ def main():
     groupes = favoris(cfg, suivis)
     print(len(groupes), "groupes :", ", ".join(groupes))
 
-    # Une file par boutique : elles avancent en parallèle, chacune garde son rythme tranquille
+    # Files en parallèle : une par boutique, sauf les Shopify qui passent l'une après l'autre
     src = sources(wl)
-    with ThreadPoolExecutor(len(src)) as ex:
-        resultats = list(ex.map(lambda s: (s[0], *parcourir(*s, groupes)), src))
+    files = [[s for s in src if s[0] in SHOPIFY]] + [[s] for s in src if s[0] not in SHOPIFY]
+    with ThreadPoolExecutor(len(files)) as ex:
+        resultats = [r for f in ex.map(lambda f: [(s[0], *parcourir(*s, groupes)) for s in f], files) for r in f]
     found, pannes = {}, []
     for store, lus, panne in resultats:
         if panne:

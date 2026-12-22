@@ -82,8 +82,7 @@
   <h1>💿 Récap vinyles</h1>
   <div class="sub" id="sub">Chargement…</div>
   <div class="views" id="views" hidden>
-    <button data-v="recap" aria-pressed="true">Mes groupes</button>
-    <button data-v="ecoute" aria-pressed="false">🎧 Groupes que tu écoutes</button>
+    <button data-v="recap" aria-pressed="true">💿 Vinyles</button>
     <button data-v="exclus" aria-pressed="false">🚫 Exclus <span id="nex"></span></button>
   </div>
 </header>
@@ -99,6 +98,7 @@
   <span class="chip" data-f="nouveau">🆕 Nouveautés</span>
   <span class="chip" data-f="ltd">Éditions limitées</span>
   <span class="chip" data-f="officiel">Shops officiels</span>
+  <span class="chip" data-f="ecoute">🎧 Autres favoris Deezer</span>
 </div></div>
 <section id="annonces"></section>
 <main id="main"></main>
@@ -117,8 +117,8 @@ const SHOPS = {
 const shopName = s => SHOPS[s] || s;
 const filters = new Set();
 
-const vueHash = () => location.hash === "#ecoute" ? "ecoute" : location.hash === "#exclus" ? "exclus" : "recap";
-let DATA = null, RECAP = null, ECOUTE = null, VUE = vueHash();
+const vueHash = () => location.hash === "#exclus" ? "exclus" : "recap";
+let DATA = null, VUE = vueHash();
 
 // Groupes exclus : choix faits sur l'appareil (OPS), puis validés par un ticket GitHub que le robot lit (exclus.json)
 const norm = s => s.toLowerCase().replaceAll("&", " and ").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
@@ -205,18 +205,18 @@ function render() {
   const main = document.getElementById("main");
   let html = "";
   const news = items.filter(it => it.nouveau);
-  if (VUE === "ecoute") {
-    html += `<div class="empty">Tes favoris Deezer dont tu n'as pas encore de vinyle. Éditions limitées et colorées en premier.</div>`;
-  } else if (!filters.has("nouveau")) {
+  if (!filters.has("nouveau")) {
     html += `<h2>🆕 Nouveautés depuis le dernier récap <small>${news.length}</small></h2>`;
     html += news.length ? `<div class="grid">${news.map(card).join("")}</div>` : `<div class="empty">Rien de nouveau aujourd'hui.</div>`;
     html += `<h2>Tout ce qui est en stock <small>${items.length}</small></h2>`;
   }
-  const byName = (a, b) => a.groupe.localeCompare(b.groupe, "fr", { sensitivity: "base" }) || a.titre.localeCompare(b.titre, "fr");
+  // Dans un groupe : limitées colorées, puis colorées, puis standard
+  const rang = i => i.couleur ? (i.ltd ? 0 : 1) : 2;
+  const byName = (a, b) => a.groupe.localeCompare(b.groupe, "fr", { sensitivity: "base" }) || rang(a) - rang(b) || a.titre.localeCompare(b.titre, "fr");
   if (sort === "groupe" || sort === "boutique") {
     const key = sort === "groupe" ? (it => it.groupe) : (it => shopName(it.boutique));
     const groups = {};
-    (VUE === "ecoute" ? items : items.slice().sort(byName)).forEach(it => (groups[key(it)] ||= []).push(it));
+    items.slice().sort(byName).forEach(it => (groups[key(it)] ||= []).push(it));
     Object.keys(groups).sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" })).forEach(g => {
       const bt = sort === "groupe" ? `<button class="unf" data-suivre="0" data-g="${esc(g)}">Ne plus suivre</button>` : "";
       html += `<h2>${esc(g)} <small>${groups[g].length}</small>${bt}</h2><div class="grid">${groups[g].map(card).join("")}</div>`;
@@ -248,31 +248,27 @@ function annoncer() {
       <div class="d">${x.type === "ep" ? "EP" : "Album"} · ${x.sortie > today ? "sortie le " + fr(x.sortie) : "sorti le " + fr(x.sortie)} · repéré le ${fr(x.date)}</div></div></a>`).join("");
 }
 
+// Une seule liste : récap (groupes suivis) + favoris.json (favoris Deezer sans vinyle, marqués « ecoute »)
+function fusion(r, e) {
+  const base = r || { date: e.date, items: [], plus_en_stock: 0, erreurs: [] };
+  if (!e) return base;
+  const vus = new Set(base.items.map(i => i.url));
+  return { ...base, items: base.items.concat(e.items.filter(i => !vus.has(i.url)).map(i => ({ ...i, ecoute: true }))),
+           erreurs: [...new Set([...base.erreurs, ...e.erreurs])] };
+}
+
 function sousTitre(d) {
   if (VUE === "exclus") return "Les groupes que tu ne veux plus suivre";
   const items = d.items.filter(i => !estExclu(i.groupe)), n = items.filter(i => i.nouveau).length;
-  const err = d.erreurs.length ? ` · boutiques injoignables : ${d.erreurs.map(shopName).join(", ")}` : "";
-  if (VUE === "ecoute") return `Relevé du ${d.date} · ${items.length} vinyles en stock · ${d.groupes} groupes cherchés · ${n} nouveauté(s)` + err;
   return `Récap du ${d.date} · ${items.length} vinyles en stock · ${n} nouveauté(s)` +
-    (d.plus_en_stock ? ` · ${d.plus_en_stock} plus en stock depuis hier` : "") + err;
+    (d.erreurs.length ? ` · boutiques injoignables : ${d.erreurs.map(shopName).join(", ")}` : "");
 }
 
-// Affiche le récap (Mes groupes) ou favoris.json (Groupes que tu écoutes), avec les mêmes filtres
 function montrer() {
-  DATA = VUE === "ecoute" && ECOUTE ? ECOUTE : RECAP;
   if (!DATA) return;
-  if (DATA === RECAP && VUE !== "exclus") VUE = "recap";
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === VUE));
   document.getElementById("annonces").hidden = VUE !== "recap";
-  document.querySelector('.chip[data-f="officiel"]').hidden = VUE === "ecoute";
-  if (VUE === "ecoute") { filters.delete("officiel"); document.querySelector('.chip[data-f="officiel"]').classList.remove("on"); }
   document.getElementById("sub").textContent = sousTitre(DATA);
-  const sel = document.getElementById("shop"), choix = sel.value;
-  sel.length = 1;
-  [...new Set(DATA.items.map(i => i.boutique))].sort((a, b) => shopName(a).localeCompare(shopName(b))).forEach(s => {
-    const o = document.createElement("option"); o.value = s; o.textContent = shopName(s); sel.appendChild(o);
-  });
-  sel.value = [...sel.options].some(o => o.value === choix) ? choix : "";
   render();
 }
 const lire = f => fetch(f + "?" + Date.now()).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
@@ -281,10 +277,13 @@ Promise.all([lire("data.json").catch(() => null), lire("favoris.json").catch(() 
   if (x) ROBOT = x;
   SORTIES = s;
   purger();
-  RECAP = r; ECOUTE = e;
   if (!r && !e) { document.getElementById("sub").textContent = "Impossible de charger les données."; return; }
-  if (!r) VUE = "ecoute";
-  document.getElementById("views").hidden = !(r && e);
+  DATA = fusion(r, e);
+  const sel = document.getElementById("shop");
+  [...new Set(DATA.items.map(i => i.boutique))].sort((a, b) => shopName(a).localeCompare(shopName(b))).forEach(s => {
+    const o = document.createElement("option"); o.value = s; o.textContent = shopName(s); sel.appendChild(o);
+  });
+  document.getElementById("views").hidden = false;
   montrer(); annoncer();
 });
 // Retour sur la page après GitHub : on regarde si le robot a pris les choix en compte
@@ -310,6 +309,8 @@ document.getElementById("main").addEventListener("submit", e => {
   const v = norm(document.getElementById("exq").value), g = ROBOT.groupes.find(x => norm(x) === v);
   if (g) suivre(g, true); else toast("Choisis un groupe dans la liste proposée.");
 });
+// Ancien lien #ecoute (page de la collection) : ouvre la liste avec le filtre
+if (location.hash === "#ecoute") { filters.add("ecoute"); document.querySelector('.chip[data-f="ecoute"]').classList.add("on"); }
 document.getElementById("q").addEventListener("input", render);
 document.getElementById("shop").addEventListener("change", render);
 document.getElementById("sort").addEventListener("change", render);

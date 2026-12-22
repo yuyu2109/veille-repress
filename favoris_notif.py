@@ -1,11 +1,26 @@
-"""Notif du matin pour « Groupes que tu écoutes » : vinyles limités ou colorés apparus dans
-docs/favoris.json (écrit la nuit par favoris.py) depuis la dernière notif. Lancé par recap.yml."""
-import json, os
+"""Notif du matin : ajoute au récap les vinyles limités ou colorés apparus dans docs/favoris.json
+(écrit la nuit par favoris.py) depuis la dernière notif. Lancé par recap.yml, juste après recap.py."""
+import json, os, re
 from veille import norm, notify
 from exclus import exclus
 from recap import PAGE_URL
 
+TITRE = re.compile(r"^Récap vinyles : (\d+) nouveauté")
 ETAT = "favoris-notif.json"  # adresses en stock lors de la dernière notif
+
+
+def retirer_recap():
+    """Reprend la notif du récap mise de côté par recap.py, pour n'en envoyer qu'une -> (nombre, texte)."""
+    f = os.environ.get("NOTIF_FILE")
+    if not f or not os.path.exists(f):
+        return 0, ""
+    notifs = [json.loads(x) for x in open(f, encoding="utf-8")]
+    recap = next((x for x in notifs if TITRE.match(x["title"])), None)
+    if not recap:
+        return 0, ""
+    with open(f, "w", encoding="utf-8") as out:
+        out.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in notifs if x is not recap)
+    return int(TITRE.match(recap["title"]).group(1)), recap["body"] + "\n"
 
 
 def main():
@@ -19,7 +34,8 @@ def main():
     if new:
         top = "\n".join(f"• {v['groupe']} – {v['titre'][:60]}" for v in new[:8])
         more = f"\n… et {len(new) - 8} autre(s)" if len(new) > 8 else ""
-        notify(f"🎧 Groupes que tu écoutes : {len(new)} nouveauté(s)", top + more, PAGE_URL + "#ecoute", prio="default")
+        n, corps = retirer_recap()
+        notify(f"Récap vinyles : {n + len(new)} nouveauté(s)", corps + top + more, PAGE_URL, prio="default")
     json.dump(sorted({v["url"] for v in items}), open(ETAT, "w", encoding="utf-8"), indent=0)
     print(f"{len(new)} vinyle(s) limité(s) ou coloré(s) à notifier")
 
