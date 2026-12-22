@@ -5,7 +5,7 @@ Robots GitHub Actions gratuits, avec notifications push sur l'appli **ntfy** (ca
 ## `veille.yml` (toutes les 5 min)
 - `veille.py` : alerte dès qu'un disque de `watchlist.json` (`disques`, `mots` = filtre de variante) passe en stock dans les boutiques Shopify, EMP et Big Cartel.
 - `eclair.py` : vinyle d'un groupe suivi (hors exclus et possédés) tout juste mis en vente ou revenu en stock, d'après les 250 derniers produits de chaque boutique Shopify. Anciens favoris : éditions limitées ou colorées seulement.
-- `discogs.py` (une fois par heure, secret `DISCOGS_TOKEN`) : pressages vinyle des masters de `watchlist.json` (`discogs`) ; alerte sur nouvel exemplaire en vente ou prix ≤ 80 € (hors port).
+- `discogs.py` (une fois par heure, secret `DISCOGS_TOKEN`) : pressages vinyle des masters de `watchlist.json` (`discogs`) ; offres en euros seulement (monnaie déduite du prix), alerte si prix + 15 € de port estimé ≤ 80 €.
 
 ## `exclus.yml` (à l'ouverture d'un ticket)
 - `exclus.py` : la page prépare un ticket « Groupes suivis » (exclure / remettre) ; celui du propriétaire du dépôt met à jour `docs/exclus.json`, appliqué par le récap, les annonces et `favoris.py`. La liste d'envies (`veille.py`) n'est pas concernée.
