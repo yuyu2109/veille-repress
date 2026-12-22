@@ -43,6 +43,7 @@ def variantes(p):
 def comparer(store, produits, vus, groupes, sauf, maintenant):
     """Met « vus » à jour -> alertes. vus vide = premier passage dans cette boutique, sans alerte."""
     premier, alertes = not vus, []
+    vus["_"] = 1  # boutique déjà lue, même si elle n'avait aucun vinyle récent (sinon le premier passerait inaperçu)
     for p in produits:
         for cle, titre, dispo, prix in variantes(p):
             avant = vus.get(cle)
