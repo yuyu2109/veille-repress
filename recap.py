@@ -6,6 +6,7 @@ import html, urllib.parse
 from veille import norm, search, VINYL, notify, get_json, bigcartel, get_html, UA
 import urllib.request
 from exclus import exclus
+from boutiques import actives
 
 LTD = re.compile(r"\bltd\b|limited|limitée|exclusive|numbered|only \d+", re.I)
 PAGE_URL = "https://yuyu2109.github.io/veille-repress/"
@@ -204,7 +205,19 @@ def main():
     groupes = groupes_suivis(cfg)
     old = json.load(open("recap-etat.json")) if os.path.exists("recap-etat.json") else None
     found, errors = {}, []
+    # Boutiques d'un seul groupe : une requête suffit, et tout ce qu'elles vendent est à lui
+    from eclair import vinyles_propres
+    propres = actives()
+    for store, artist, p, couleur in vinyles_propres(groupes, errors, sauf=wl.get("bigcartel", {})):
+        hs = album_hashes(artist, p["titre"])
+        if hs & envies or hs & deja:
+            continue
+        found[f"{store}|{p['cle']}"] = {"groupe": artist, "titre": p["titre"], "prix": p["prix"], "url": p["url"],
+                                        "couleur": couleur, "core": sorted(core(artist, p["titre"])),
+                                        "possede": False, "image": p["image"], "officiel": True}
     for store in shops:
+        if store in propres:
+            continue
         for artist in groupes:
             try:
                 prods = search(store, f"{artist} vinyl")

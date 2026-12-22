@@ -5,6 +5,7 @@ import json, os, time, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from veille import norm, search, VINYL, get_json
 from exclus import exclus
+from eclair import vinyles_propres
 from recap import (DEEZER_USER, LTD, NOT_ALBUM, album_hashes, core, currency, emp_artist, is_artist,
                    is_colored, prestashop, same_album, woocommerce)
 
@@ -91,7 +92,7 @@ def main():
     # Ids des groupes de recap.py (les anciens favoris ont aussi leurs annonces dans cet état)
     suivis = {i for i, v in json.load(open("sorties-etat.json", encoding="utf-8")).items() if not v.get("ancien")}
     avant = json.load(open(PAGE, encoding="utf-8")) if os.path.exists(PAGE) else None
-    exclus = set(cfg["deja"]) | set(cfg["envies"])
+    exclus_albums = set(cfg["deja"]) | set(cfg["envies"])
     groupes = favoris(cfg, suivis)
     print(len(groupes), "groupes :", ", ".join(groupes))
 
@@ -107,13 +108,23 @@ def main():
         for artist, (_, titre, prix, url, image) in lus:
             if titre.lower().startswith(HOMONYMES):
                 continue
-            if album_hashes(artist, titre, album=titre.split(" – ")[0] if store == "emp" else None) & exclus:
+            if album_hashes(artist, titre, album=titre.split(" – ")[0] if store == "emp" else None) & exclus_albums:
                 continue
             couleur = is_colored(titre) or (store == "emp" and "(" in titre)
             found[url] = {"groupe": artist, "titre": titre, "prix": prix or None,
                           "devise": currency(store) if store in SHOPIFY else "EUR", "boutique": store, "url": url,
                           "image": image, "couleur": couleur, "ltd": bool(LTD.search(titre)),
                           "core": core(artist, titre)}
+
+    # Boutiques officielles de ces groupes
+    erreurs = []
+    for store, artist, p, couleur in vinyles_propres(groupes, erreurs):
+        if album_hashes(artist, p["titre"]) & exclus_albums:
+            continue
+        found[p["url"]] = {"groupe": artist, "titre": p["titre"], "prix": float(p["prix"] or 0) or None, "devise": currency(store),
+                           "boutique": store, "url": p["url"], "image": p["image"], "couleur": couleur,
+                           "ltd": bool(LTD.search(p["titre"])), "officiel": True, "core": core(artist, p["titre"])}
+    pannes += [e.split(":")[0] for e in erreurs]
 
     # Standard (noir) seulement s'il n'existe aucune variante colorée du même album en stock
     colores = [v for v in found.values() if v["couleur"]]

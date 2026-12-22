@@ -19,6 +19,9 @@ Robots GitHub Actions gratuits, avec notifications push sur l'appli **ntfy** (ca
 - `favoris.py` : vinyles en stock des favoris Deezer sans disque dans la collection (anciens favoris, `favs_base`), boutiques européennes seulement → mêlés au récap sur la page (filtre « Autres favoris Deezer »).
 - `favoris_notif.py` (lancé par `recap.yml`) : ajoute leurs nouveautés limitées ou colorées à la notif du récap.
 
+## `boutiques.yml` (lundi)
+- `boutiques.py` : cherche la boutique officielle de chaque groupe suivi (sites de sa fiche Discogs + liens boutique de leur page d'accueil) et garde celles en Shopify ou Big Cartel, même sans vinyle → `boutiques-groupes.json`, lu par `eclair.py` (à tour de rôle), `recap.py` et `favoris.py`. Ajout à la main : `"hôte": {"g": "Groupe", "type": "shopify"}` ; `"non": true` écarte une boutique.
+
 Page web : https://yuyu2109.github.io/veille-repress/
 
 ## Fichiers

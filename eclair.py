@@ -1,16 +1,18 @@
 """Sorties éclair (toutes les 5 min, lancé par veille.yml) : vinyles des groupes suivis qui viennent d'être mis
 en vente ou de revenir en stock, même hors liste d'envies. Une seule requête par boutique Shopify : ses 250 derniers
 produits. Anciens favoris Deezer : seulement les éditions limitées ou colorées."""
-import gzip, json, os, urllib.request
+import gzip, json, os, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from veille import norm, notify, UA, VINYL
+from veille import bigcartel, norm, notify, UA, VINYL
+from boutiques import actives
 from exclus import exclus
 from recap import LTD, NOT_ALBUM, album_hashes, currency, is_artist, is_colored
 
 ETAT = "eclair-etat.json"  # {boutique: {variante: 1 en stock / 0 épuisée}}, tous groupes confondus
 AGE_MAX = 180  # jours : au-delà, un produit « nouveau » est un vieux produit remis en ligne (Impericon)
 MAX_ALERTES = 5  # par passage ; le reste est regroupé
+PAR_PASSAGE = 12  # boutiques de groupes lues à chaque passage, à tour de rôle (Shopify limite le total)
 
 
 def derniers(store):
@@ -20,9 +22,16 @@ def derniers(store):
         return json.loads(gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b)["products"]
 
 
-def lire(store):
+def cartel(store):
+    """Boutique Big Cartel, mise au format des produits Shopify."""
+    return [{"title": nom, "handle": "", "url": url, "variants": [{"id": cle, "title": None, "available": dispo, "price": prix}]}
+            for cle, nom, dispo, prix, url, _ in bigcartel(store)]
+
+
+def lire(boutique):
+    store, genre = boutique
     try:
-        return store, derniers(store)
+        return store, cartel(store) if genre == "bigcartel" else derniers(store)
     except Exception as e:
         print("[ERREUR]", store, e)
         return store, None
@@ -40,8 +49,30 @@ def variantes(p):
     return out
 
 
-def comparer(store, produits, vus, groupes, sauf, maintenant):
-    """Met « vus » à jour -> alertes. vus vide = premier passage dans cette boutique, sans alerte."""
+def vinyles_propres(groupes, erreurs, sauf=()):
+    """Vinyles en stock dans les boutiques officielles de ces groupes (pour recap.py et favoris.py)."""
+    noms = {norm(g): g for g in groupes}
+    for store, b in actives().items():
+        artist = noms.get(norm(b["g"]))
+        if not artist or store in sauf:
+            continue
+        try:
+            produits = cartel(store) if b["type"] == "bigcartel" else derniers(store)
+        except Exception as e:
+            erreurs.append(f"{store}: {e}")
+            continue
+        for p in produits:
+            dispo = [v for v in variantes(p) if v[2]]
+            if dispo:
+                yield store, artist, {
+                    "cle": p["handle"] or p["url"], "titre": p["title"], "prix": dispo[0][3],
+                    "url": p.get("url") or f"https://{store}/products/{p['handle']}",
+                    "image": (p.get("images") or [{}])[0].get("src", "")}, any(is_colored(v[1]) for v in dispo)
+        time.sleep(1)
+
+
+def comparer(store, produits, vus, groupes, sauf, maintenant, proprio=None):
+    """Met « vus » à jour -> alertes. proprio : (groupe, ancien) si la boutique est celle d'un seul groupe. vus vide = premier passage dans cette boutique, sans alerte."""
     premier, alertes = not vus, []
     vus["_"] = 1  # boutique déjà lue, même si elle n'avait aucun vinyle récent (sinon le premier passerait inaperçu)
     for p in produits:
@@ -50,15 +81,15 @@ def comparer(store, produits, vus, groupes, sauf, maintenant):
             vus[cle] = int(dispo)
             if premier or not dispo or avant == 1:
                 continue
-            if avant is None and datetime.fromisoformat(p["created_at"]) < maintenant - timedelta(days=AGE_MAX):
+            if avant is None and "created_at" in p and datetime.fromisoformat(p["created_at"]) < maintenant - timedelta(days=AGE_MAX):
                 continue
-            nom, ancien = next(((g, a) for g, a in groupes if is_artist(p, g)), (None, False))
+            nom, ancien = proprio or next(((g, a) for g, a in groupes if is_artist(p, g)), (None, False))
             if not nom or album_hashes(nom, titre) & sauf:
                 continue
             if ancien and not (is_colored(titre) or LTD.search(titre)):
                 continue
             alertes.append({"g": nom, "t": titre, "prix": prix, "store": store, "retour": avant == 0,
-                            "url": f"https://{store}/products/{p['handle']}?variant={cle}"})
+                            "url": p.get("url") or f"https://{store}/products/{p['handle']}?variant={cle}"})
     return alertes
 
 
@@ -69,15 +100,23 @@ def main():
     groupes = {norm(g): (g, False) for g in cfg["groupes"]}
     for v in json.load(open("sorties-etat.json", encoding="utf-8")).values():
         groupes.setdefault(norm(v["a"]), (v["a"], bool(v.get("ancien"))))
-    groupes = [g for k, g in groupes.items() if k and k not in hors]
-    sauf = set(cfg["deja"]) | set(cfg["envies"])  # possédés ; les envies ont déjà leur alerte (veille.py)
+    parnom = {k: g for k, g in groupes.items() if k and k not in hors}
+    groupes = list(parnom.values())
+    deja, envies = set(cfg["deja"]), set(cfg["envies"])
+    propres = actives()
+    tour = sorted(h for h in propres if h not in wl["boutiques"])
+    n = max(1, -(-len(tour) // PAR_PASSAGE))
+    boutiques = [(h, "shopify") for h in wl["boutiques"]] + [(h, propres[h]["type"]) for h in tour[int(time.time() // 300) % n::n]]
     etat = json.load(open(ETAT, encoding="utf-8")) if os.path.exists(ETAT) else {}
     with ThreadPoolExecutor(4) as ex:
-        lus = list(ex.map(lire, wl["boutiques"]))
+        lus = list(ex.map(lire, boutiques))
     alertes = []
     for store, produits in lus:
         if produits:
-            alertes += comparer(store, produits, etat.setdefault(store, {}), groupes, sauf, datetime.now(timezone.utc))
+            # Les envies ont déjà leur alerte dans les boutiques lues par veille.py
+            sauf = deja | envies if store in wl["boutiques"] else deja
+            proprio = parnom.get(norm(propres[store]["g"]), (propres[store]["g"], False)) if store in propres else None
+            alertes += comparer(store, produits, etat.setdefault(store, {}), groupes, sauf, datetime.now(timezone.utc), proprio)
     json.dump(etat, open(ETAT, "w", encoding="utf-8"), indent=0, sort_keys=True)
     for a in alertes[:MAX_ALERTES]:
         titre = a["t"] if norm(a["g"]) in norm(a["t"]) else f"{a['g']} – {a['t']}"
