@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import html, urllib.parse
 from veille import norm, search, VINYL, notify, get_json, bigcartel, get_html, UA
 import urllib.request
+from exclus import exclus
 
 LTD = re.compile(r"\bltd\b|limited|limitée|exclusive|numbered|only \d+", re.I)
 PAGE_URL = "https://yuyu2109.github.io/veille-repress/"
@@ -120,7 +121,8 @@ def groupes_suivis(cfg):
             url = page.get("next")
     except Exception as e:
         print("Favoris Deezer illisibles :", e)
-    return groupes
+    hors = exclus()  # « Ne plus suivre » sur la page
+    return [g for g in groupes if norm(g) not in hors]
 
 
 EMP = "https://www.emp-online.fr"
@@ -278,7 +280,7 @@ def main():
             time.sleep(0.3)
 
     # Merch officiels Big Cartel (un seul groupe par boutique)
-    for store, artist, lire in [(s, g, bigcartel) for s, g in wl.get("bigcartel", {}).items()]:
+    for store, artist, lire in [(s, g, bigcartel) for s, g in wl.get("bigcartel", {}).items() if g in groupes]:
         try:
             items = lire(store)
         except Exception as e:

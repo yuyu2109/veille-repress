@@ -1,0 +1,40 @@
+name: Groupes exclus
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: exclus
+  cancel-in-progress: false
+jobs:
+  exclus:
+    # Dépôt public : seuls les tickets du propriétaire comptent
+    if: ${{ github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Groupes suivis') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Appliquer et sauver
+        env:
+          TICKET: ${{ github.event.issue.body }}
+        run: |
+          git config user.name "veille-bot"
+          git config user.email "veille-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 exclus.py
+            git add docs/exclus.json
+            git diff --cached --quiet && exit 0
+            git commit -m "groupes exclus" -q && git push -q origin HEAD:main && exit 0
+            sleep 4
+          done
+          echo "Sauvegarde impossible"; exit 1
+      - name: Fermer le ticket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: gh issue close "$N" -R "$GITHUB_REPOSITORY" -c "C'est noté, la page sera à jour dans une minute environ."

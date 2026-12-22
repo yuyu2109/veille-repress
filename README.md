@@ -6,6 +6,9 @@ Robots GitHub Actions gratuits, avec notifications push sur l'appli **ntfy** (ca
 - `veille.py` : alerte dès qu'un disque de `watchlist.json` (`disques`, `mots` = filtre de variante) passe en stock dans les boutiques Shopify, EMP et Big Cartel.
 - `discogs.py` (une fois par heure, secret `DISCOGS_TOKEN`) : pressages vinyle des masters de `watchlist.json` (`discogs`) ; alerte sur nouvel exemplaire en vente ou prix ≤ 80 € (hors port).
 
+## `exclus.yml` (à l'ouverture d'un ticket)
+- `exclus.py` : la page prépare un ticket « Groupes suivis » (exclure / remettre) ; celui du propriétaire du dépôt met à jour `docs/exclus.json`, appliqué par le récap, les annonces et `favoris.py`. La liste d'envies (`veille.py`) n'est pas concernée.
+
 ## `recap.yml` (9h17 Paris)
 - `sorties.py` : nouveaux albums/EP Deezer des groupes suivis et de tous les favoris Deezer (hors live/remix et albums déjà possédés) → section « Sorties annoncées » de la page.
 - `recap.py` : vinyles en stock des groupes de `recap-groupes.json` + favoris Deezer, dans les boutiques Shopify, EMP, WooCommerce, PrestaShop et Big Cartel, hors albums possédés ou précommandés.
@@ -20,4 +23,4 @@ Page web : https://yuyu2109.github.io/veille-repress/
 ## Fichiers
 - `watchlist.json` : `disques`, `discogs`, `boutiques` (Shopify), `woocommerce`, `prestashop`, `bigcartel`, `officiels` (badge Officiel).
 - `recap-groupes.json` : groupes suivis, envies et empreintes des albums possédés (régénéré par la tâche du samedi).
-- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `favoris-notif.json`.
+- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `docs/exclus.json`, `favoris-notif.json`.

@@ -5,6 +5,7 @@ import json, os, re, sys, time, urllib.parse
 from datetime import datetime, timezone
 from veille import norm, notify, get_json
 from recap import album_hashes, DEEZER_USER, PAGE_URL
+from exclus import exclus
 
 ETAT = "sorties-etat.json"
 PAGE = "docs/sorties.json"
@@ -48,7 +49,7 @@ def main():
             etat[dz]["ancien"] = 1  # ancien favori : ses vinyles sont cherchés par favoris.py, pas par recap.py
         print("Nouveau groupe suivi :", nom)
         time.sleep(0.2)
-    annonces = []
+    annonces, hors = [], exclus()
     for dz, v in sorted(etat.items(), key=lambda x: x[1]["a"].lower()):
         try:
             albums = get_json(f"https://api.deezer.com/artist/{dz}/albums?limit=100").get("data", [])
@@ -60,6 +61,8 @@ def main():
             if al["id"] in connus:
                 continue
             connus.add(al["id"])
+            if norm(v["a"]) in hors:
+                continue  # noté sans alerter : pas d'avalanche si le groupe est remis
             t = al.get("title", "")
             if al.get("record_type") not in ("album", "ep") or IGNORE.search(t):
                 continue

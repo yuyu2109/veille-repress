@@ -4,6 +4,7 @@ encore suivis par le récap (anciens favoris, sans disque dans la collection).
 import json, os, time
 from concurrent.futures import ThreadPoolExecutor
 from veille import norm, search, VINYL, get_json
+from exclus import exclus
 from recap import (DEEZER_USER, LTD, NOT_ALBUM, album_hashes, core, currency, emp_artist, is_artist,
                    is_colored, prestashop, same_album, woocommerce)
 
@@ -17,7 +18,7 @@ HOMONYMES = ("barren?",)  # punk français, rien à voir avec BARREN
 
 def favoris(cfg, suivis):
     """Favoris Deezer hors groupes déjà cherchés par recap.py (même id Deezer ou même nom)."""
-    noms = {norm(g) for g in cfg["groupes"]}
+    noms = {norm(g) for g in cfg["groupes"]} | exclus()
     base = set(cfg.get("favs_base", []))
     out, url = {}, f"https://api.deezer.com/user/{DEEZER_USER}/artists?limit=100"
     while url:
