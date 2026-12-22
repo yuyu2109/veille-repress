@@ -1,0 +1,35 @@
+name: Groupes que tu écoutes
+on:
+  schedule:
+    - cron: "23 4 * * *"   # la nuit, loin du récap de 9h17 ; un passage sauté n'est pas grave
+  push:
+    branches: [main]
+    paths: ["favoris.py", ".github/workflows/favoris.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: favoris
+  cancel-in-progress: false
+jobs:
+  favoris:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chercher les vinyles en stock
+        run: python3 -u favoris.py
+      - name: Sauver
+        run: |
+          git config user.name "veille-bot"
+          git config user.email "veille-bot@users.noreply.github.com"
+          cp docs/favoris.json /tmp/favoris.json
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/favoris.json docs/favoris.json
+            git add docs/favoris.json
+            git diff --cached --quiet && exit 0
+            git commit -m "groupes écoutés du jour" -q && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          echo "Sauvegarde impossible"; exit 1
