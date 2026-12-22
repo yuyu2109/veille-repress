@@ -1,6 +1,83 @@
 {
- "architectsofficial.com": {"g": "Architects", "type": "shopify"},
- "lornashoreband.com": {"g": "Lorna Shore", "type": "shopify"},
- "mirarband.com": {"g": "Mirar", "type": "shopify"},
- "silentplanetmerch.com": {"g": "Silent Planet", "type": "shopify"}
+ "architectsofficial.com": {
+  "g": "Architects",
+  "type": "shopify"
+ },
+ "augustburnsredtourmerch.com": {
+  "auto": "2026-12-22",
+  "g": "August Burns Red",
+  "type": "shopify"
+ },
+ "bleedfromwithin.com": {
+  "auto": "2026-12-22",
+  "g": "Bleed From Within",
+  "type": "shopify"
+ },
+ "holdingabsence.com": {
+  "auto": "2026-12-22",
+  "g": "Holding Absence",
+  "type": "shopify"
+ },
+ "lornashoreband.com": {
+  "g": "Lorna Shore",
+  "type": "shopify"
+ },
+ "manchesterorchestra.manheadmerch.com": {
+  "auto": "2026-12-22",
+  "g": "Manchester Orchestra",
+  "type": "shopify"
+ },
+ "merch.bulletformyvalentine.com": {
+  "auto": "2026-12-22",
+  "g": "Bullet for My Valentine",
+  "type": "shopify"
+ },
+ "mirarband.com": {
+  "g": "Mirar",
+  "type": "shopify"
+ },
+ "riseagainstshop.eu": {
+  "auto": "2026-12-22",
+  "g": "Rise Against",
+  "type": "shopify"
+ },
+ "shop.alltband.com": {
+  "auto": "2026-12-22",
+  "g": "Allt",
+  "type": "shopify"
+ },
+ "silentplanetmerch.com": {
+  "g": "Silent Planet",
+  "type": "shopify"
+ },
+ "spiritbox.com": {
+  "auto": "2026-12-22",
+  "g": "Spiritbox",
+  "type": "shopify"
+ },
+ "www.annisokay.com": {
+  "auto": "2026-12-22",
+  "g": "Annisokay",
+  "type": "shopify"
+ },
+ "www.avianaofficial.com": {
+  "auto": "2026-12-22",
+  "g": "Aviana",
+  "type": "shopify"
+ },
+ "www.casketsofficial.com": {
+  "auto": "2026-12-22",
+  "g": "Caskets",
+  "type": "shopify"
+ },
+ "www.faouziaofficial.com": {
+  "auto": "2026-12-22",
+  "g": "Faouzia",
+  "type": "shopify"
+ },
+ "www.parkwaydriverock.com": {
+  "auto": "2026-12-22",
+  "g": "Parkway Drive",
+  "type": "shopify"
+ }
 }
