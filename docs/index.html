@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Récap vinyles</title>
 <meta name="theme-color" content="#121214">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
   :root {
     --bg: #121214; --card: #1c1c20; --line: #2a2a30; --txt: #ececf0; --dim: #9a9aa6;
@@ -14,7 +18,8 @@
   body { margin: 0; background: var(--bg); color: var(--txt);
          font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   header { padding: 20px 16px 8px; max-width: 1200px; margin: auto; }
-  h1 { margin: 0; font-size: 24px; }
+  h1 { margin: 0; font-size: 24px; display: flex; align-items: center; gap: 12px; }
+  h1 img { width: 44px; height: 44px; flex: none; }
   .sub { color: var(--dim); margin-top: 4px; }
   .bar { position: sticky; top: 0; z-index: 5; background: rgba(18,18,20,.95); backdrop-filter: blur(6px);
          border-bottom: 1px solid var(--line); }
@@ -79,7 +84,7 @@
 </head>
 <body>
 <header>
-  <h1>💿 Récap vinyles</h1>
+  <h1><img src="logo.svg" alt="">Récap vinyles</h1>
   <div class="sub" id="sub">Chargement…</div>
   <div class="views" id="views" hidden>
     <button data-v="recap" aria-pressed="true">💿 Vinyles</button>
