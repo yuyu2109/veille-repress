@@ -2,6 +2,7 @@
   "_aide": "'mots' = mots obligatoires en plus du titre (ex. une édition précise). Disques et boutiques surveillés. Pour ajouter un disque : une ligne dans 'disques' (groupe + mots du titre). Pour une boutique : son adresse Shopify dans 'boutiques'. 'bigcartel' = merch officiels Big Cartel (adresse : groupe).",
   "boutiques": [
     "24hundred.net",
+    "usa.24hundred.net",
     "www.impericon.com",
     "kingsroadmerch.eu",
     "sharptonerecords.co",
