@@ -73,7 +73,8 @@ def parcourir(store, chercher, groupes):
 def main():
     cfg = json.load(open("recap-groupes.json", encoding="utf-8"))
     wl = json.load(open("watchlist.json", encoding="utf-8"))
-    suivis = json.load(open("sorties-etat.json", encoding="utf-8"))
+    # Ids des groupes de recap.py (les anciens favoris ont aussi leurs annonces dans cet état)
+    suivis = {i for i, v in json.load(open("sorties-etat.json", encoding="utf-8")).items() if not v.get("ancien")}
     avant = json.load(open(PAGE, encoding="utf-8")) if os.path.exists(PAGE) else None
     exclus = set(cfg["deja"]) | set(cfg["envies"])
     groupes = favoris(cfg, suivis)

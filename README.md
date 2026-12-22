@@ -7,7 +7,7 @@ Robots GitHub Actions gratuits, avec notifications push sur l'appli **ntfy** (ca
 - `discogs.py` (une fois par heure, secret `DISCOGS_TOKEN`) : pressages vinyle des masters de `watchlist.json` (`discogs`) ; alerte sur nouvel exemplaire en vente ou prix ≤ 80 € (hors port).
 
 ## `recap.yml` (9h17 Paris)
-- `sorties.py` : nouveaux albums/EP Deezer des groupes suivis (hors live/remix et albums déjà possédés) → section « Sorties annoncées » de la page.
+- `sorties.py` : nouveaux albums/EP Deezer des groupes suivis et de tous les favoris Deezer (hors live/remix et albums déjà possédés) → section « Sorties annoncées » de la page.
 - `recap.py` : vinyles en stock des groupes de `recap-groupes.json` + favoris Deezer, dans les boutiques Shopify, EMP, WooCommerce, PrestaShop et Big Cartel, hors albums possédés ou précommandés.
 - `send_notifs.py` : envoie les notifs seulement quand la page en ligne est à jour.
 
