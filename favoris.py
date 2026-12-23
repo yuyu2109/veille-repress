@@ -7,7 +7,7 @@ from veille import norm, search, VINYL, get_json
 from exclus import exclus
 from eclair import vinyles_propres
 from recap import (DEEZER_USER, LTD, NOT_ALBUM, album_hashes, core, currency, emp_artist, is_artist,
-                   is_colored, prestashop, same_album, woocommerce)
+                   is_colored, prestashop, promo, same_album, woocommerce, AVANT)
 
 PAGE = "docs/favoris.json"
 # Boutiques européennes seulement : ces groupes sont des idées, pas une veille complète
@@ -43,6 +43,7 @@ def shopify(store, artist):
         if (p.get("available") and is_artist(p, artist) and VINYL.search(f"{t} {p.get('type', '')}")
                 and not NOT_ALBUM.search(t)):
             handle = p["url"].split("/products/")[1].split("?")[0]
+            promo(f"https://{store}/products/{handle}", p.get("price_min") or p.get("price"), p.get("compare_at_price_min"))
             out.append((f"{store}|{handle}", t, float(p.get("price") or 0), f"https://{store}/products/{handle}",
                         p.get("image") or ""))
     return out
@@ -136,6 +137,8 @@ def main():
     connus = {v["url"] for v in anciens}
     for v in items:
         v.pop("core", None)
+        if v["url"] in AVANT:
+            v["avant"] = AVANT[v["url"]]
         v["nouveau"] = avant is not None and v["url"] not in connus
     # Limitées colorées d'abord, puis colorées, puis standard
     items.sort(key=lambda v: (v["groupe"].lower(), -(v["couleur"] + (v["couleur"] and v["ltd"])), v["prix"] or 999))

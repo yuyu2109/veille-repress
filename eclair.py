@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from veille import bigcartel, norm, notify, UA, VINYL
 from boutiques import actives
 from exclus import exclus
-from recap import LTD, NOT_ALBUM, album_hashes, currency, is_artist, is_colored
+from recap import LTD, NOT_ALBUM, album_hashes, currency, is_artist, is_colored, promo
 
 ETAT = "eclair-etat.json"  # {boutique: {variante: 1 en stock / 0 épuisée}}, tous groupes confondus
 AGE_MAX = 180  # jours : au-delà, un produit « nouveau » est un vieux produit remis en ligne (Impericon)
@@ -64,9 +64,11 @@ def vinyles_propres(groupes, erreurs, sauf=()):
         for p in produits:
             dispo = [v for v in variantes(p) if v[2]]
             if dispo:
+                lien = p.get("url") or f"https://{store}/products/{p['handle']}"
+                promo(lien, dispo[0][3], next((v.get("compare_at_price") for v in p["variants"] if str(v["id"]) == dispo[0][0]), None))
                 yield store, artist, {
                     "cle": p["handle"] or p["url"], "titre": p["title"], "prix": dispo[0][3],
-                    "url": p.get("url") or f"https://{store}/products/{p['handle']}",
+                    "url": lien,
                     "image": (p.get("images") or [{}])[0].get("src", "")}, any(is_colored(v[1]) for v in dispo)
         time.sleep(1)
 

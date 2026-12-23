@@ -63,6 +63,19 @@ def same_album(a, b):
     return len(a & b) / min(len(a), len(b)) >= 0.7
 
 
+AVANT = {}  # {adresse du disque: prix avant promo}, rempli par les lecteurs de boutiques
+
+
+def promo(url, prix, avant):
+    """Retient l'ancien prix d'un disque soldé (remise d'au moins 5 %)."""
+    try:
+        prix, avant = float(prix), float(avant)
+    except (TypeError, ValueError):
+        return
+    if 0 < prix <= avant * 0.95:
+        AVANT[url] = avant
+
+
 _CUR = {}
 
 
@@ -89,6 +102,8 @@ def write_page(found, new, gone, errors):
                       "boutique": store, "url": v["url"], "image": v.get("image", ""),
                       "couleur": v["couleur"], "ltd": bool(LTD.search(v["titre"])), "nouveau": k in new,
                       "possede": v["possede"], "officiel": v.get("officiel", False)})
+        if v["url"] in AVANT:
+            items[-1]["avant"] = AVANT[v["url"]]
     data = {"date": time.strftime("%d/%m/%Y"), "heure": time.strftime("%H:%M", time.gmtime()),
             "maj": f"{time.time():.0f}",  # repère unique : send_notifs.py attend que la page en ligne l'affiche
             "items": items, "plus_en_stock": len(gone),
@@ -152,6 +167,9 @@ def emp_artist(artist):
         titre = f"{album} – {fm.group(1)}" + (f" ({couleur})" if couleur and couleur.lower() != "noir" else "")
         pr = re.search(r'"price" content="([\d.]+)', p)
         img = re.search(r'<meta property="og:image" content="([^"]+)"', p)
+        old = re.search(r'previousprice[^>]*>[^<]*(?:<[^>]+>[^<\d]*)?([\d.,]+)\s*(?:€|&euro;)', p)
+        if pr and old:
+            promo(EMP + lk, pr.group(1), old.group(1).replace(".", "").replace(",", "."))
         out.append((f"emp|{lk}", titre, float(pr.group(1)) if pr else 0.0, EMP + lk, html.unescape(img.group(1)) if img else ""))
         time.sleep(0.3)
     return out
@@ -169,6 +187,7 @@ def woocommerce(store, artist):
             continue
         pr = p.get("prices", {})
         price = int(pr.get("price") or 0) / 10 ** int(pr.get("currency_minor_unit") or 2)
+        promo(p["permalink"], price, int(pr.get("regular_price") or 0) / 10 ** int(pr.get("currency_minor_unit") or 2))
         img = (p.get("images") or [{}])[0].get("src", "")
         out.append((f"{store}|{p['id']}", name, price, p["permalink"], img))
     return out
@@ -190,6 +209,7 @@ def prestashop(store, artist):
         if not re.search(r"vinyl|\blp\b", titre, re.I) or "etat-occasion" in p.get("url", ""):
             continue
         img = ((p.get("cover") or {}).get("large") or {}).get("url", "")
+        promo(p.get("url", "").split("#")[0], p.get("price_amount"), p.get("regular_price_amount"))
         out.append((f"{store}|{p['id_product']}", titre, float(p.get("price_amount") or 0), p.get("url", "").split("#")[0], img))
     return out
 
@@ -236,6 +256,7 @@ def main():
                     continue
                 if hs & deja:
                     continue  # album déjà possédé ou précommandé, quelle que soit la variante
+                promo(f"https://{store}/products/{handle}", p.get("price_min") or p.get("price"), p.get("compare_at_price_min"))
                 found[f"{store}|{handle}"] = {"groupe": artist, "titre": t, "prix": p.get("price"),
                                               "url": f"https://{store}/products/{handle}",
                                               "couleur": is_colored(t), "core": sorted(core(artist, t)),

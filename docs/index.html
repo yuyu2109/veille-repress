@@ -73,6 +73,14 @@
   .tit { font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .meta { margin-top: auto; display: flex; justify-content: space-between; gap: 6px; font-size: 12.5px; color: var(--dim); padding-top: 6px; }
   .price { color: var(--txt); font-weight: 700; white-space: nowrap; }
+  .b.promo { background: #fb7185; }
+  .price s { color: var(--dim); font-weight: normal; margin-right: 4px; }
+  .offre { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+           padding: 12px; margin-bottom: 8px; color: inherit; text-decoration: none; }
+  .offre > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .offre .d { font-size: 12.5px; color: var(--dim); margin-top: 2px; }
+  .offre .b { margin-left: 6px; }
+  .code { flex: none; font: 600 14px ui-monospace, Consolas, monospace; color: var(--acc); background: none; border: 1px dashed var(--acc);
+          border-radius: 8px; padding: 9px 12px; cursor: pointer; }
   .empty { color: var(--dim); padding: 10px 0; }
   #annonces { max-width: 1200px; margin: auto; padding: 0 16px; }
   .ann { display: flex; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line);
@@ -88,6 +96,7 @@
   <div class="sub" id="sub">Chargement…</div>
   <div class="views" id="views" hidden>
     <button data-v="recap" aria-pressed="true">💿 Vinyles</button>
+    <button data-v="promos" aria-pressed="false">🏷️ Bons plans <span id="npr"></span></button>
     <button data-v="exclus" aria-pressed="false">🚫 Exclus <span id="nex"></span></button>
   </div>
 </header>
@@ -122,7 +131,9 @@ const SHOPS = {
 const shopName = s => SHOPS[s] || s;
 const filters = new Set();
 
-const vueHash = () => location.hash === "#exclus" ? "exclus" : "recap";
+const vueHash = () => ["#exclus", "#promos"].includes(location.hash) ? location.hash.slice(1) : "recap";
+let PROMOS = { offres: [], erreurs: [] };
+const remise = it => it.avant && it.prix ? Math.round((1 - it.prix / it.avant) * 100) : 0;
 let DATA = null, VUE = vueHash();
 
 // Groupes exclus : choix faits sur l'appareil (OPS), puis validés par un ticket GitHub que le robot lit (exclus.json)
@@ -172,6 +183,7 @@ const saveMasq = () => localStorage.setItem("recap-masques", JSON.stringify([...
 
 function card(it) {
   const b = [];
+  if (remise(it)) b.push(`<span class="b promo">-${remise(it)} %</span>`);
   if (it.nouveau) b.push('<span class="b new">Nouveau</span>');
   if (it.ltd) b.push('<span class="b ltd">Limité</span>');
   if (it.officiel) b.push('<span class="b off">Officiel</span>');
@@ -180,7 +192,7 @@ function card(it) {
     <div class="cover ${it.image ? "" : "none"}" ${img}><div class="badges">${b.join("")}</div>
     <button class="hide" data-url="${esc(it.url)}" title="Masquer ce disque (je l'ai déjà ou il ne m'intéresse pas)" aria-label="Masquer">✕</button></div>
     <div class="info"><div class="art">${esc(it.groupe)}</div><div class="tit">${esc(it.titre)}</div>
-    <div class="meta"><span>${esc(shopName(it.boutique))}</span><span class="price">${money(it.prix, it.devise)}</span></div></div></a>`;
+    <div class="meta"><span>${esc(shopName(it.boutique))}</span><span class="price">${remise(it) ? `<s>${money(it.avant, it.devise)}</s>` : ""}${money(it.prix, it.devise)}</span></div></div></a>`;
 }
 
 function renderExclus() {
@@ -194,10 +206,30 @@ function renderExclus() {
       <button class="unf" data-suivre="1" data-g="${esc(o.nom)}">Remettre</button></li>`).join("")}</ul>`;
 }
 
+// Bons plans : offres des pages d'accueil (promos.py) + disques soldés du récap (champ « avant »)
+const soldes = () => DATA.items.filter(it => remise(it) >= 10 && !MASQ.has(it.url) && !estExclu(it.groupe)).sort((a, b) => remise(b) - remise(a));
+const offresVues = () => PROMOS.offres.filter(o => !o.groupe || !estExclu(o.groupe));
+function renderPromos() {
+  const jour = d => d.slice(8, 10) + "/" + d.slice(5, 7), hier = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
+  const ligne = o => `<div class="offre"><div><b>${esc(o.groupe ? o.groupe + " (officiel)" : shopName(o.boutique))}</b>${o.depuis > hier ? '<span class="b new">Nouveau</span>' : ""}
+    <br>${esc(o.t)}<div class="d">Vu depuis le ${jour(o.depuis)} · <a href="${esc(o.url)}" target="_blank" rel="noopener" style="color:var(--acc)">Ouvrir la boutique</a></div></div>
+    ${o.code ? `<button class="code" data-code="${esc(o.code)}" title="Copier le code">${esc(o.code)}</button>` : ""}</div>`;
+  const L = offresVues(), N = L.filter(o => !o.bienvenue).sort((a, b) => !!b.code - !!a.code || b.depuis.localeCompare(a.depuis)), B = L.filter(o => o.bienvenue), S = soldes();
+  document.getElementById("main").innerHTML = `<h2>🏷️ Offres et codes des boutiques <small>${N.length}</small></h2>
+    <div class="empty">Relevés chaque matin sur la page d'accueil des boutiques. Lis les conditions avant de commander : certains codes excluent les vinyles.</div>
+    ${N.map(ligne).join("") || '<div class="empty">Aucune offre affichée en ce moment.</div>'}
+    <h2>💿 Vinyles soldés de tes groupes <small>${S.length}</small></h2>
+    ${S.length ? `<div class="grid">${S.map(card).join("")}</div>` : '<div class="empty">Aucun vinyle à -10 % ou plus en ce moment.</div>'}
+    ${B.length ? `<h2>✉️ Remises contre inscription <small>${B.length}</small></h2>${B.map(ligne).join("")}` : ""}
+    <div class="empty">Fnac, Cultura et Muziker bloquent les robots : leurs offres ne peuvent pas apparaître ici.</div>`;
+}
+
 function render() {
   attente();
+  document.getElementById("npr").textContent = (offresVues().filter(o => !o.bienvenue).length + soldes().length) || "";
   document.getElementById("nex").textContent = listeExclus().length || "";
-  document.querySelector(".bar").hidden = VUE === "exclus";
+  document.querySelector(".bar").hidden = VUE !== "recap";
+  if (VUE === "promos") { renderPromos(); return; }
   if (VUE === "exclus") { renderExclus(); return; }
   const q = document.getElementById("q").value.trim().toLowerCase();
   const shop = document.getElementById("shop").value;
@@ -264,6 +296,7 @@ function fusion(r, e) {
 
 function sousTitre(d) {
   if (VUE === "exclus") return "Les groupes que tu ne veux plus suivre";
+  if (VUE === "promos") return PROMOS.date ? `Bons plans relevés le ${PROMOS.date} dans ${PROMOS.boutiques - PROMOS.erreurs.length} boutiques` : "Les offres arriveront au prochain passage du robot";
   const items = d.items.filter(i => !estExclu(i.groupe)), n = items.filter(i => i.nouveau).length;
   return `Récap du ${d.date} · ${items.length} vinyles en stock · ${n} nouveauté(s)` +
     (d.erreurs.length ? ` · boutiques injoignables : ${d.erreurs.map(shopName).join(", ")}` : "");
@@ -278,8 +311,9 @@ function montrer() {
 }
 const lire = f => fetch(f + "?" + Date.now()).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 Promise.all([lire("data.json").catch(() => null), lire("favoris.json").catch(() => null), lire("exclus.json").catch(() => null),
-             lire("sorties.json").catch(() => [])]).then(([r, e, x, s]) => {
+             lire("sorties.json").catch(() => []), lire("promos.json").catch(() => null)]).then(([r, e, x, s, p]) => {
   if (x) ROBOT = x;
+  if (p) PROMOS = p;
   SORTIES = s;
   purger();
   if (!r && !e) { document.getElementById("sub").textContent = "Impossible de charger les données."; return; }
@@ -305,6 +339,8 @@ window.addEventListener("hashchange", () => { VUE = vueHash(); montrer(); });
 document.getElementById("main").addEventListener("click", e => {
   const sv = e.target.closest("[data-suivre]");
   if (sv) { suivre(sv.dataset.g, sv.dataset.suivre === "0"); return; }
+  const cd = e.target.closest("[data-code]");
+  if (cd) { navigator.clipboard.writeText(cd.dataset.code).then(() => toast("Code copié : " + cd.dataset.code), () => toast("Code : " + cd.dataset.code)); return; }
   const bt = e.target.closest(".hide");
   if (bt) { e.preventDefault(); MASQ.add(bt.dataset.url); saveMasq(); render(); return; }
   if (e.target.id === "unhide") { DATA.items.forEach(i => MASQ.delete(i.url)); saveMasq(); render(); }
