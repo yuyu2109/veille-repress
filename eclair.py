@@ -4,7 +4,7 @@ produits. Anciens favoris Deezer : seulement les éditions limitées ou colorée
 import gzip, json, os, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from veille import bigcartel, norm, notify, UA, VINYL
+from veille import bigcartel, norm, notify, UA, est_vinyle
 from boutiques import actives
 import jour
 from exclus import exclus
@@ -45,7 +45,7 @@ def variantes(p):
     for v in p.get("variants", []):
         vt = "" if v.get("title") in (None, "Default Title") else v["title"]
         texte = f"{p['title']} {vt}"
-        if NOT_ALBUM.search(texte) or not VINYL.search(f"{texte} {p.get('product_type', '')}"):
+        if NOT_ALBUM.search(texte) or not est_vinyle(texte, p.get("product_type", "")):
             continue
         out.append((str(v["id"]), p["title"] + (f" ({vt})" if vt else ""), bool(v.get("available")), v.get("price")))
     return out

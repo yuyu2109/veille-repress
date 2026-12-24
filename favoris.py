@@ -3,7 +3,7 @@ encore suivis par le récap (anciens favoris, sans disque dans la collection).
 Écrit docs/favoris.json, lu par la page ; la notif du matin est faite par favoris_notif.py."""
 import json, os, time, urllib.error
 from concurrent.futures import ThreadPoolExecutor
-from veille import norm, search, VINYL, get_json
+from veille import norm, search, est_vinyle, get_json
 from exclus import exclus
 from eclair import vinyles_propres
 import jour
@@ -41,7 +41,7 @@ def shopify(store, artist):
     out = []
     for p in search(store, f"{artist} vinyl"):
         t = p.get("title", "")
-        if (p.get("available") and is_artist(p, artist) and VINYL.search(f"{t} {p.get('type', '')}")
+        if (p.get("available") and is_artist(p, artist) and est_vinyle(t, p.get("type", ""))
                 and not NOT_ALBUM.search(t)):
             handle = p["url"].split("/products/")[1].split("?")[0]
             promo(f"https://{store}/products/{handle}", p.get("price_min") or p.get("price"), p.get("compare_at_price_min"))

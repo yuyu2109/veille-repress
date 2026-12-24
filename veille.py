@@ -4,6 +4,11 @@ import json, os, re, sys, time, urllib.parse, urllib.request
 
 UA = {"User-Agent": "Mozilla/5.0 (veille-repress)", "Accept": "application/json"}
 VINYL = re.compile(r"\b(vinyls?|vinyles?|(?:\d ?x? ?)?lps?|12 inch)\b|\b(?:\dx)?1[02](?:\"|''|”|in\b)", re.I)
+# « LP » seul ne suffit pas à côté d'un objet, ni devant « logo » : ce sont aussi les initiales de Linkin Park
+SUR = re.compile(r"\b(vinyls?|vinyles?|\d ?x? ?lps?|12 inch)\b|\b(?:\dx)?1[02](?:\"|''|”|in\b)", re.I)
+OBJET = re.compile(r"\blp (?:\w+ ){0,2}logo\b|\b(pendants?|pendentifs?|earrings?|boucles? d'oreilles?|necklaces?|colliers?|bracelets?|"
+                   r"wristbands?|jewel(?:le)?ry|bijoux?|pewter|keyrings?|porte-cl[ée]s?|enamel pins?|pin badges?|mugs?|socks?|"
+                   r"chaussettes|lanyards?|scarf|jersey|shorts|snapback|hoody|t-?shirts?|sweatshirts?)\b", re.I)
 STATE = "state.json"
 ATTENTE = "notifs-attente.jsonl"  # notifs refusées par ntfy (429 : quota partagé des serveurs GitHub), renvoyées au passage suivant
 
@@ -38,8 +43,13 @@ def matches(prod, disque):
         return False
     if any(norm(m) not in norm(prod.get("title", "")) for m in disque.get("mots", [])):
         return False
-    kind = f"{prod.get('title','')} {prod.get('type','')} {prod.get('product_type','')}"
-    return bool(VINYL.search(kind))
+    return est_vinyle(prod.get("title", ""), f"{prod.get('type', '')} {prod.get('product_type', '')}")
+
+
+def est_vinyle(titre, genre=""):
+    if OBJET.search(titre) and not SUR.search(titre):
+        return False  # même si la boutique l'a rangé au rayon vinyles
+    return bool(VINYL.search(f"{titre} {genre}"))
 
 
 def get_html(url):
@@ -78,7 +88,7 @@ def bigcartel(store):
     """Merch officiel Big Cartel : [(clé, nom, dispo, prix, url)] pour les vinyles."""
     out = []
     for p in get_json(f"https://{store}/products.json"):
-        if not VINYL.search(p.get("name", "")):
+        if not est_vinyle(p.get("name", "")):
             continue
         for o in p.get("options", []) or [{"id": 0, "name": p["name"], "sold_out": True}]:
             avail = p.get("status") != "sold-out" and not o.get("sold_out")

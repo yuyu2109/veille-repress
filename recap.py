@@ -3,7 +3,7 @@ possédés ou déjà surveillés par la veille express. Écrit docs/data.json (p
 import hashlib, json, os, re, time
 from datetime import datetime, timezone
 import html, urllib.parse
-from veille import norm, search, VINYL, notify, get_json, bigcartel, get_html, UA
+from veille import norm, search, est_vinyle, notify, get_json, bigcartel, get_html, UA
 import urllib.request
 from exclus import exclus
 from boutiques import actives
@@ -184,7 +184,7 @@ def woocommerce(store, artist):
     for p in get_json(f"https://{store}/wp-json/wc/store/v1/products?per_page=50&search=" + urllib.parse.quote(artist)):
         name = html.unescape(p.get("name", ""))
         cats = {norm(c.get("name", "")) for c in p.get("categories", [])}
-        if not p.get("is_in_stock") or not VINYL.search(name) or NOT_ALBUM.search(name):
+        if not p.get("is_in_stock") or not est_vinyle(name) or NOT_ALBUM.search(name):
             continue
         if norm(artist) not in cats and not norm(name).startswith(norm(artist) + " "):
             continue
@@ -251,7 +251,7 @@ def main():
                 if not p.get("available") or not is_artist(p, artist):
                     continue
                 t = p.get("title", "")
-                if not VINYL.search(f"{t} {p.get('type', '')}") or NOT_ALBUM.search(t):
+                if not est_vinyle(t, p.get("type", "")) or NOT_ALBUM.search(t):
                     continue
                 hs = album_hashes(artist, t)
                 handle = p["url"].split("/products/")[1].split("?")[0]
