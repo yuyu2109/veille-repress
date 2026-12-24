@@ -31,8 +31,10 @@ def empiler(pile, neufs):
 
 def alertes(neufs, dispo):
     """Pile des alertes immédiates. dispo(cle) -> en stock ou non, None si cette clé n'est pas connue de l'appelant."""
+    from veille import est_vinyle  # ici : veille.py importe ce module
     avant = lire(FICHIER, "items")
-    pile = empiler(avant, neufs)
+    # Un objet entré avant un correctif du filtre (pendentif « LP ») sort de la pile au passage suivant
+    pile = [x for x in empiler(avant, neufs) if est_vinyle(x["titre"], "vinyl")]
     for i, x in enumerate(pile):
         ok = dispo(x["cle"])
         if ok is not None:
