@@ -59,7 +59,7 @@
   a.card:hover { transform: translateY(-2px); border-color: #3a3a42; }
   .cover { aspect-ratio: 1; background: #26262c center/cover no-repeat; position: relative; }
   .cover.none::after { content: "💿"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 42px; opacity: .5; }
-  .badges { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+  .badges { position: absolute; top: 6px; left: 6px; right: 36px; display: flex; gap: 4px; flex-wrap: wrap; }
   .b { font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; color: #111; }
   .b.new { background: var(--new); } .b.ltd { background: var(--ltd); } .b.own { background: var(--own); }
   .b.off { background: var(--acc); }
@@ -118,7 +118,7 @@
 <main id="main"></main>
 <div id="toast" role="status" hidden></div>
 <div id="attente" hidden></div>
-<footer>Mis à jour chaque matin par le robot veille-repress. Albums déjà possédés masqués (sauf variante récente 🔁).</footer>
+<footer>Stock relevé chaque matin par le robot veille-repress, nouveautés ajoutées tout au long de la journée. Albums déjà possédés masqués (sauf variante récente 🔁).</footer>
 <script>
 const SHOPS = {
   "24hundred.net": "UNFD / 24Hundred (Australie)", "usa.24hundred.net": "UNFD / 24Hundred (US)", "www.impericon.com": "Impericon", "kingsroadmerch.eu": "Kings Road EU",
@@ -134,7 +134,7 @@ const filters = new Set();
 const vueHash = () => ["#exclus", "#promos"].includes(location.hash) ? location.hash.slice(1) : "recap";
 let PROMOS = { offres: [], erreurs: [] };
 const remise = it => it.avant && it.prix ? Math.round((1 - it.prix / it.avant) * 100) : 0;
-let DATA = null, VUE = vueHash();
+let DATA = null, NEWS = [], VUE = vueHash();
 
 // Groupes exclus : choix faits sur l'appareil (OPS), puis validés par un ticket GitHub que le robot lit (exclus.json)
 const norm = s => s.toLowerCase().replaceAll("&", " and ").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
@@ -184,7 +184,9 @@ const saveMasq = () => localStorage.setItem("recap-masques", JSON.stringify([...
 function card(it) {
   const b = [];
   if (remise(it)) b.push(`<span class="b promo">-${remise(it)} %</span>`);
-  if (it.nouveau) b.push('<span class="b new">Nouveau</span>');
+  if (it.vu) b.push(`<span class="b new">${it.envie ? "Ta liste d'envies" : it.retour ? "De retour" : "Nouveau"} · ${it.vu.slice(11).replace(":", "h")}</span>`);
+  else if (it.nouveau) b.push('<span class="b new">Nouveau</span>');
+  if (it.epuise) b.push('<span class="b own">Déjà épuisé</span>');
   if (it.ltd) b.push('<span class="b ltd">Limité</span>');
   if (it.officiel) b.push('<span class="b off">Officiel</span>');
   const img = it.image ? `style="background-image:url('${esc(it.image)}')"` : "";
@@ -234,16 +236,17 @@ function render() {
   const q = document.getElementById("q").value.trim().toLowerCase();
   const shop = document.getElementById("shop").value;
   const sort = document.getElementById("sort").value;
-  const hidden = DATA.items.filter(it => MASQ.has(it.url) && !estExclu(it.groupe)).length;
-  let items = DATA.items.filter(it => !MASQ.has(it.url) && !estExclu(it.groupe) &&
+  const seulNews = filters.has("nouveau");
+  const hidden = (seulNews ? NEWS : DATA.items).filter(it => MASQ.has(it.url) && !estExclu(it.groupe)).length;
+  const garde = it => !MASQ.has(it.url) && !estExclu(it.groupe) &&
     (!q || (it.groupe + " " + it.titre).toLowerCase().includes(q)) &&
     (!shop || it.boutique === shop) &&
-    [...filters].every(f => it[f]));
+    [...filters].every(f => it[f]);
+  const news = NEWS.filter(garde), items = seulNews ? news : DATA.items.filter(garde);
   const main = document.getElementById("main");
   let html = "";
-  const news = items.filter(it => it.nouveau);
-  if (!filters.has("nouveau")) {
-    html += `<h2>🆕 Nouveautés depuis le dernier récap <small>${news.length}</small></h2>`;
+  if (!seulNews) {
+    html += `<h2>${titreNews()} <small>${news.length}</small></h2>`;
     html += news.length ? `<div class="grid">${news.map(card).join("")}</div>` : `<div class="empty">Rien de nouveau aujourd'hui.</div>`;
     html += `<h2>Tout ce qui est en stock <small>${items.length}</small></h2>`;
   }
@@ -285,6 +288,20 @@ function annoncer() {
       <div class="d">${x.type === "ep" ? "EP" : "Album"} · ${x.sortie > today ? "sortie le " + fr(x.sortie) : "sorti le " + fr(x.sortie)} · repéré le ${fr(x.date)}</div></div></a>`).join("");
 }
 
+// Nouveautés du jour : piles des trois robots réunies, la plus récente en tête. Elles restent toute la journée,
+// jusqu'au premier récap du lendemain.
+const sansVariante = u => u.replace(/[?]variant=.*/, "");
+function empiler(alertes, r, e) {
+  const depuis = DATA.date.split("/").reverse().join("-"), direct = new Set(alertes.map(i => sansVariante(i.url)));
+  const vus = new Set();
+  return [...alertes, ...((r && r.jour) || []).filter(i => !direct.has(i.url)),
+          ...((e && e.jour) || []).filter(i => !direct.has(i.url)).map(i => ({ ...i, ecoute: true }))]
+    .filter(i => i.vu.slice(0, 10) >= depuis && !vus.has(i.url) && vus.add(i.url))
+    .map(i => ({ ...i, nouveau: true })).sort((a, b) => b.vu.localeCompare(a.vu));
+}
+const titreNews = () => DATA.date === new Date().toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" })
+  ? "🆕 Nouveautés du jour" : `🆕 Nouveautés depuis le ${DATA.date.slice(0, 5)}`;
+
 // Une seule liste : récap (groupes suivis) + favoris.json (favoris Deezer sans vinyle, marqués « ecoute »)
 function fusion(r, e) {
   const base = r || { date: e.date, items: [], plus_en_stock: 0, erreurs: [] };
@@ -297,7 +314,7 @@ function fusion(r, e) {
 function sousTitre(d) {
   if (VUE === "exclus") return "Les groupes que tu ne veux plus suivre";
   if (VUE === "promos") return PROMOS.date ? `Bons plans relevés le ${PROMOS.date} dans ${PROMOS.boutiques - PROMOS.erreurs.length} boutiques` : "Les offres arriveront au prochain passage du robot";
-  const items = d.items.filter(i => !estExclu(i.groupe)), n = items.filter(i => i.nouveau).length;
+  const items = d.items.filter(i => !estExclu(i.groupe)), n = NEWS.filter(i => !estExclu(i.groupe)).length;
   return `Récap du ${d.date} · ${items.length} vinyles en stock · ${n} nouveauté(s)` +
     (d.erreurs.length ? ` · boutiques injoignables : ${d.erreurs.map(shopName).join(", ")}` : "");
 }
@@ -311,15 +328,16 @@ function montrer() {
 }
 const lire = f => fetch(f + "?" + Date.now()).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 Promise.all([lire("data.json").catch(() => null), lire("favoris.json").catch(() => null), lire("exclus.json").catch(() => null),
-             lire("sorties.json").catch(() => []), lire("promos.json").catch(() => null)]).then(([r, e, x, s, p]) => {
+             lire("sorties.json").catch(() => []), lire("promos.json").catch(() => null), lire("nouveautes.json").catch(() => ({ items: [] }))]).then(([r, e, x, s, p, a]) => {
   if (x) ROBOT = x;
   if (p) PROMOS = p;
   SORTIES = s;
   purger();
   if (!r && !e) { document.getElementById("sub").textContent = "Impossible de charger les données."; return; }
   DATA = fusion(r, e);
+  NEWS = empiler(a.items, r, e);
   const sel = document.getElementById("shop");
-  [...new Set(DATA.items.map(i => i.boutique))].sort((a, b) => shopName(a).localeCompare(shopName(b))).forEach(s => {
+  [...new Set([...DATA.items, ...NEWS].map(i => i.boutique))].sort((a, b) => shopName(a).localeCompare(shopName(b))).forEach(s => {
     const o = document.createElement("option"); o.value = s; o.textContent = shopName(s); sel.appendChild(o);
   });
   document.getElementById("views").hidden = false;
@@ -342,8 +360,8 @@ document.getElementById("main").addEventListener("click", e => {
   const cd = e.target.closest("[data-code]");
   if (cd) { navigator.clipboard.writeText(cd.dataset.code).then(() => toast("Code copié : " + cd.dataset.code), () => toast("Code : " + cd.dataset.code)); return; }
   const bt = e.target.closest(".hide");
-  if (bt) { e.preventDefault(); MASQ.add(bt.dataset.url); saveMasq(); render(); return; }
-  if (e.target.id === "unhide") { DATA.items.forEach(i => MASQ.delete(i.url)); saveMasq(); render(); }
+  if (bt) { e.preventDefault(); MASQ.add(bt.dataset.url).add(sansVariante(bt.dataset.url)); saveMasq(); render(); return; }
+  if (e.target.id === "unhide") { [...DATA.items, ...NEWS].forEach(i => { MASQ.delete(i.url); MASQ.delete(sansVariante(i.url)); }); saveMasq(); render(); }
 });
 document.getElementById("main").addEventListener("submit", e => {
   e.preventDefault();

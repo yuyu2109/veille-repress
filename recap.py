@@ -7,6 +7,7 @@ from veille import norm, search, VINYL, notify, get_json, bigcartel, get_html, U
 import urllib.request
 from exclus import exclus
 from boutiques import actives
+import jour
 
 LTD = re.compile(r"\bltd\b|limited|limitée|exclusive|numbered|only \d+", re.I)
 PAGE_URL = "https://yuyu2109.github.io/veille-repress/"
@@ -88,7 +89,7 @@ def currency(store):
     return _CUR[store]
 
 
-def write_page(found, new, gone, errors):
+def write_page(found, new, gone, errors, exclus_albums):
     """docs/data.json, lu par docs/index.html (GitHub Pages)."""
     os.makedirs("docs", exist_ok=True)
     items = []
@@ -104,9 +105,11 @@ def write_page(found, new, gone, errors):
                       "possede": v["possede"], "officiel": v.get("officiel", False)})
         if v["url"] in AVANT:
             items[-1]["avant"] = AVANT[v["url"]]
+    # Nouveautés des passages précédents gardées toute la journée, sauf album acheté ou ajouté aux envies depuis
+    pile = [x for x in jour.lire("docs/data.json", "jour") if not album_hashes(x["groupe"], x["titre"]) & exclus_albums]
     data = {"date": time.strftime("%d/%m/%Y"), "heure": time.strftime("%H:%M", time.gmtime()),
             "maj": f"{time.time():.0f}",  # repère unique : send_notifs.py attend que la page en ligne l'affiche
-            "items": items, "plus_en_stock": len(gone),
+            "items": items, "jour": jour.empiler(pile, [i for i in items if i["nouveau"]]), "plus_en_stock": len(gone),
             "erreurs": sorted({e.split(":")[0] for e in errors})}
     json.dump(data, open("docs/data.json", "w", encoding="utf-8"), ensure_ascii=False)
 
@@ -340,7 +343,7 @@ def main():
 
     new = [k for k in found if old is not None and k not in old]
     gone = sorted(k for k in (old or []) if k not in found)
-    write_page(found, new, gone, errors)
+    write_page(found, new, gone, errors, deja | envies)
     json.dump(sorted(found), open("recap-etat.json", "w"), indent=0)
 
     link = PAGE_URL

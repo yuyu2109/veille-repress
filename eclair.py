@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from veille import bigcartel, norm, notify, UA, VINYL
 from boutiques import actives
+import jour
 from exclus import exclus
 from recap import LTD, NOT_ALBUM, album_hashes, currency, is_artist, is_colored, promo
 
@@ -24,8 +25,9 @@ def derniers(store):
 
 def cartel(store):
     """Boutique Big Cartel, mise au format des produits Shopify."""
-    return [{"title": nom, "handle": "", "url": url, "variants": [{"id": cle, "title": None, "available": dispo, "price": prix}]}
-            for cle, nom, dispo, prix, url, _ in bigcartel(store)]
+    return [{"title": nom, "handle": "", "url": url, "images": [{"src": img}],
+             "variants": [{"id": cle, "title": None, "available": dispo, "price": prix}]}
+            for cle, nom, dispo, prix, url, img in bigcartel(store)]
 
 
 def lire(boutique):
@@ -91,7 +93,8 @@ def comparer(store, produits, vus, groupes, sauf, maintenant, proprio=None):
             if ancien and not (is_colored(titre) or LTD.search(titre)):
                 continue
             alertes.append({"g": nom, "t": titre, "prix": prix, "store": store, "retour": avant == 0,
-                            "url": p.get("url") or f"https://{store}/products/{p['handle']}?variant={cle}"})
+                            "url": p.get("url") or f"https://{store}/products/{p['handle']}?variant={cle}",
+                            "cle": f"{store}|{cle}", "image": (p.get("images") or [{}])[0].get("src", "")})
     return alertes
 
 
@@ -127,6 +130,11 @@ def main():
     if len(alertes) > MAX_ALERTES:
         notify(f"⚡ {len(alertes) - MAX_ALERTES} autre(s) vinyle(s) à l'instant",
                "\n".join(f"• {a['g']} – {a['t'][:60]}" for a in alertes[MAX_ALERTES:MAX_ALERTES + 10]), alertes[MAX_ALERTES]["url"])
+    jour.alertes([{"groupe": a["g"], "titre": a["t"], "prix": float(a["prix"] or 0) or None, "devise": currency(a["store"]),
+                   "boutique": a["store"], "url": a["url"], "image": a["image"], "couleur": is_colored(a["t"]),
+                   "ltd": bool(LTD.search(a["t"])), "officiel": a["store"] in propres or a["store"] in wl.get("officiels", []),
+                   "retour": a["retour"], "cle": a["cle"]} for a in alertes],
+                 lambda cle: etat.get(cle.split("|")[0], {}).get(cle.split("|", 1)[1]))
     print(f"{sum(p is not None for _, p in lus)}/{len(lus)} boutiques, {len(alertes)} alerte(s)")
 
 

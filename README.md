@@ -23,9 +23,12 @@ Robots GitHub Actions gratuits, avec notifications push sur l'appli **ntfy** (ca
 ## `boutiques.yml` (lundi)
 - `boutiques.py` : cherche la boutique officielle de chaque groupe suivi (sites de sa fiche Discogs + liens boutique de leur page d'accueil) et garde celles en Shopify ou Big Cartel, même sans vinyle → `boutiques-groupes.json`, lu par `eclair.py` (à tour de rôle), `recap.py` et `favoris.py`. Ajout à la main : `"hôte": {"g": "Groupe", "type": "shopify"}` ; `"non": true` écarte une boutique.
 
+## Nouveautés du jour
+- `jour.py` : les nouveautés s'empilent sur la page avec leur heure, jusqu'au premier récap du lendemain. Trois piles réunies par la page : `jour` de `docs/data.json` (récap) et de `docs/favoris.json`, `docs/nouveautes.json` (alertes immédiates de `eclair.py` et `veille.py`, avec « Déjà épuisé » si le disque est reparti). Les occasions Discogs n'y sont pas.
+
 Page web : https://yuyu2109.github.io/veille-repress/
 
 ## Fichiers
 - `watchlist.json` : `disques`, `discogs`, `boutiques` (Shopify), `woocommerce`, `prestashop`, `bigcartel`, `officiels` (badge Officiel).
 - `recap-groupes.json` : groupes suivis, envies et empreintes des albums possédés (régénéré par la tâche du samedi).
-- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `eclair-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `notifs-attente.jsonl`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `docs/exclus.json`, `docs/promos.json`, `favoris-notif.json`.
+- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `eclair-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `notifs-attente.jsonl`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `docs/exclus.json`, `docs/promos.json`, `docs/nouveautes.json`, `favoris-notif.json`.

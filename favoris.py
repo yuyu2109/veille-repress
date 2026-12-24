@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from veille import norm, search, VINYL, get_json
 from exclus import exclus
 from eclair import vinyles_propres
+import jour
 from recap import (DEEZER_USER, LTD, NOT_ALBUM, album_hashes, core, currency, emp_artist, is_artist,
                    is_colored, prestashop, promo, same_album, woocommerce, AVANT)
 
@@ -142,7 +143,8 @@ def main():
         v["nouveau"] = avant is not None and v["url"] not in connus
     # Limitées colorées d'abord, puis colorées, puis standard
     items.sort(key=lambda v: (v["groupe"].lower(), -(v["couleur"] + (v["couleur"] and v["ltd"])), v["prix"] or 999))
-    data = {"date": time.strftime("%d/%m/%Y"), "groupes": len(groupes), "items": items, "erreurs": pannes}
+    data = {"date": time.strftime("%d/%m/%Y"), "groupes": len(groupes), "items": items,
+            "jour": jour.empiler((avant or {}).get("jour", []), [v for v in items if v["nouveau"]]), "erreurs": pannes}
     json.dump(data, open(PAGE, "w", encoding="utf-8"), ensure_ascii=False)
     print(f"{len(items)} vinyles en stock, {len({v['groupe'] for v in items})} groupes, pannes : {pannes}")
 

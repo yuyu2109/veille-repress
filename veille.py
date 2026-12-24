@@ -162,7 +162,7 @@ def main():
                     seen[key] = {"ok": avail, "name": name}
                     if avail and not state.get(key, {}).get("ok"):
                         price = v.get("price", 0) / 100
-                        alerts.append((name, store, price, f"https://{store}/products/{handle}?variant={v['id']}"))
+                        alerts.append((name, store, price, f"https://{store}/products/{handle}?variant={v['id']}", key, d["groupe"]))
             time.sleep(0.5)
 
     officiels = [(s, g, bigcartel) for s, g in cfg.get("bigcartel", {}).items()]
@@ -182,7 +182,7 @@ def main():
                     continue
                 seen[key] = {"ok": avail, "name": name}
                 if avail and not state.get(key, {}).get("ok"):
-                    alerts.append((name, store, price, url))
+                    alerts.append((name, store, price, url, key, d["groupe"]))
 
     if cfg.get("emp", True):
         for d in cfg["disques"]:
@@ -190,7 +190,7 @@ def main():
                 for key, name, avail, price, url, *_ in emp(d):
                     seen[key] = {"ok": avail, "name": name}
                     if avail and not state.get(key, {}).get("ok"):
-                        alerts.append((name, "EMP", price, url))
+                        alerts.append((name, "EMP", price, url, key, d["groupe"]))
             except Exception as e:
                 errors.append(f"www.emp-online.fr: {e}")
                 break
@@ -201,11 +201,20 @@ def main():
 
     if first_run:
         dispo = [a for a in alerts]
-        body = "Veille en place. Déjà en stock : " + ("; ".join(f"{n} @ {s}" for n, s, _, _ in dispo) if dispo else "rien pour l'instant.")
+        body = "Veille en place. Déjà en stock : " + ("; ".join(f"{n} @ {s}" for n, s, *_ in dispo) if dispo else "rien pour l'instant.")
         notify("Veille repress activée", body[:3000], prio="default")
     else:
-        for name, store, price, url in alerts:
+        for name, store, price, url, *_ in alerts:
             notify("EN STOCK : " + name[:80], f"{name}\n{store} · {price:.2f} {'€' if store in ('EMP', 'www.impericon.com', 'kingsroadmerch.eu') else '(devise de la boutique)'}\nAppuie pour ouvrir la page.", url, prio="urgent")
+
+    # Pile des nouveautés du jour sur la page (import ici : recap.py importe veille.py)
+    import jour
+    from recap import LTD, currency, is_colored
+    jour.alertes([] if first_run else [
+        {"groupe": g, "titre": n, "prix": p or None, "devise": "EUR" if s == "EMP" else currency(s), "boutique": "emp" if s == "EMP" else s,
+         "url": u, "image": "", "couleur": is_colored(n), "ltd": bool(LTD.search(n)), "envie": True, "cle": f"envie:{k}"}
+        for n, s, p, u, k, g in alerts],
+        lambda cle: seen.get(cle.removeprefix("envie:"), {}).get("ok") if cle.startswith("envie:") else None)
 
     json.dump(seen, open(STATE, "w"), ensure_ascii=False, indent=0, sort_keys=True)
     for e in errors:

@@ -62,6 +62,7 @@ jobs:
           [ -f state.json ] || exit 0
           F="state.json boutiques-statut.txt"; [ -f discogs-etat.json ] && F="$F discogs-etat.json"
           [ -f eclair-etat.json ] && F="$F eclair-etat.json"
+          [ -f docs/nouveautes.json ] && F="$F docs/nouveautes.json"
           [ -n "$(git status --porcelain notifs-attente.jsonl)" ] && F="$F notifs-attente.jsonl"
           # Fichiers générés : on repart toujours de main à jour et on réécrit nos versions (pas de conflit possible)
           mkdir -p /tmp/out && cp --parents $F /tmp/out/
