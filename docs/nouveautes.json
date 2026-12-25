@@ -1,36 +1,3 @@
 {
-"items": [
-{
-"groupe": "Gojira",
-"titre": "Gojira - From Mars To Sirius - DOUBLE LP GATEFOLD",
-"prix": 41.99,
-"devise": "EUR",
-"boutique": "shop.season-of-mist.com",
-"url": "https://shop.season-of-mist.com/products/gojira-from-mars-to-sirius-double-lp-gatefold?variant=54316190335319",
-"image": "",
-"couleur": false,
-"ltd": false,
-"officiel": false,
-"retour": false,
-"cle": "shop.season-of-mist.com|54316190335319",
-"vu": "2026-12-24T10:35",
-"epuise": false
-},
-{
-"groupe": "Bleed From Within",
-"titre": "Bleed From Within - Fracture - LP PICTURE",
-"prix": 33.99,
-"devise": "EUR",
-"boutique": "shop.season-of-mist.com",
-"url": "https://shop.season-of-mist.com/products/bleed-from-within-fracture-lp-picture?variant=55449629163863",
-"image": "",
-"couleur": true,
-"ltd": false,
-"officiel": false,
-"retour": false,
-"cle": "shop.season-of-mist.com|55449629163863",
-"vu": "2026-12-24T08:50",
-"epuise": false
-}
-]
+"items": []
 }
