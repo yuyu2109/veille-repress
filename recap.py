@@ -35,8 +35,8 @@ def keys(artist, words):
 
 def album_hashes(artist, title, album=None):
     """Empreintes de tous les bouts de titre (pour reconnaître un album possédé sans l'écrire en clair)."""
-    # On retire « Groupe - » / « GROUPE ‘ » en tête, sinon un album éponyme possédé masquerait tout le groupe
-    title = re.sub(r"(?i)^\s*" + re.escape(artist) + r"\s*[-–—‘'\":]+", " ", title)
+    # On retire « Groupe - », « Groupe / » ou « GROUPE ‘ » en tête, sinon un album éponyme possédé masquerait tout le groupe
+    title = re.sub(r"(?i)^\s*" + re.escape(artist) + r"\s*[-–—‘'\":/]+", " ", title)
     w = norm(re.sub(r"[(\[].*?[)\]]", " ", title)).split()
     out = set()
     for i in range(len(w)):
@@ -120,7 +120,7 @@ def is_artist(prod, artist):
         return True
     # Sinon le titre doit commencer par « Groupe - », « Groupe ‘ », « Groupe ( »…
     raw = prod.get("title", "").lower()
-    return bool(re.match(re.escape(artist.lower()) + r"\s*[-–—‘'\"(:]", raw))
+    return bool(re.match(re.escape(artist.lower()) + r"\s*[-–—‘'\"(:/]", raw))
 
 
 def groupes_suivis(cfg):
