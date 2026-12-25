@@ -1,6 +1,6 @@
 {
 "date": "25/12/2026",
-"boutiques": 50,
+"boutiques": 51,
 "offres": [
 {
 "t": "Shop UNFD Holiday Sales | Up To 75% Off Select Items!",
@@ -21,6 +21,13 @@
 "boutique": "usa.24hundred.net",
 "url": "https://usa.24hundred.net/",
 "depuis": "2026-12-23",
+"vu": "2026-12-25"
+},
+{
+"t": "Signed 50% off",
+"boutique": "merchjungle.com",
+"url": "https://merchjungle.com/",
+"depuis": "2026-12-25",
 "vu": "2026-12-25"
 },
 {
