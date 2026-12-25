@@ -81,6 +81,17 @@
   .offre .b { margin-left: 6px; }
   .code { flex: none; font: 600 14px ui-monospace, Consolas, monospace; color: var(--acc); background: none; border: 1px dashed var(--acc);
           border-radius: 8px; padding: 9px 12px; cursor: pointer; }
+  .art-l { list-style: none; margin: 10px 0 0; padding: 0; max-width: 640px; }
+  .art-l li, .fiche { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line);
+                      border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; }
+  .art-l img, .fiche img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; background: #26262c; }
+  .art-l li > div, .fiche > div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .art-l small, .fiche small { color: var(--dim); }
+  .fiche { flex-wrap: wrap; margin-top: 18px; padding: 12px; } .fiche img { width: 64px; height: 64px; } .fiche b { font-size: 18px; }
+  .fiche > div { flex: 1 1 180px; }
+  .go { font: inherit; font-weight: 600; background: var(--acc); color: #111; border: 1px solid var(--acc); border-radius: 10px; padding: 8px 14px;
+        cursor: pointer; text-decoration: none; white-space: nowrap; }
+  .go.non { background: none; color: var(--dim); border-color: var(--line); }
+  #chq { width: 100%; max-width: 640px; }
   .empty { color: var(--dim); padding: 10px 0; }
   #annonces { max-width: 1200px; margin: auto; padding: 0 16px; }
   .ann { display: flex; gap: 10px; align-items: center; background: var(--card); border: 1px solid var(--line);
@@ -96,6 +107,7 @@
   <div class="sub" id="sub">Chargement…</div>
   <div class="views" id="views" hidden>
     <button data-v="recap" aria-pressed="true">💿 Vinyles</button>
+    <button data-v="recherche" aria-pressed="false">🔍 Chercher un artiste</button>
     <button data-v="promos" aria-pressed="false">🏷️ Bons plans <span id="npr"></span></button>
     <button data-v="exclus" aria-pressed="false">🚫 Exclus <span id="nex"></span></button>
   </div>
@@ -126,12 +138,12 @@ const SHOPS = {
   "europe.unfdstore.com": "UNFD Europe", "solidstaterecords.store": "Solid State", "shop.nuclearblast.com": "Nuclear Blast",
   "shop.revolvermag.com": "Revolver (US)", "armadamerch.com": "Armada (US)", "emp": "EMP", "www.indiemerchstore.com": "Indie Merch Store (US)", "www.bigoutrecords.com": "Bigout Records (FR)", "musicfearsatan.com": "Music Fears Satan (FR)", "pelagic-records.com": "Pelagic Records (DE)", "www.ciel-rouge.fr": "Ciel Rouge (Dijon)",
   "architectsofficial.com": "Architects (officiel)", "lornashoreband.com": "Lorna Shore (officiel)",
-  "store.loudwire.com": "Loudwire (US)", "abvblw.bigcartel.com": "Above, Below (officiel)"
+  "store.loudwire.com": "Loudwire (US)", "shop.season-of-mist.com": "Season of Mist", "abvblw.bigcartel.com": "Above, Below (officiel)"
 };
 const shopName = s => SHOPS[s] || s;
 const filters = new Set();
 
-const vueHash = () => ["#exclus", "#promos"].includes(location.hash) ? location.hash.slice(1) : "recap";
+const vueHash = () => ["#exclus", "#promos", "#recherche"].includes(location.hash) ? location.hash.slice(1) : "recap";
 let PROMOS = { offres: [], erreurs: [] };
 const remise = it => it.avant && it.prix ? Math.round((1 - it.prix / it.avant) * 100) : 0;
 let DATA = null, NEWS = [], VUE = vueHash();
@@ -141,11 +153,12 @@ const norm = s => s.toLowerCase().replaceAll("&", " and ").replace(/[^a-z0-9 ]/g
 let ROBOT = { ops: {}, groupes: [] }, OPS = JSON.parse(localStorage.getItem("recap-ops") || "{}");
 const saveOps = () => localStorage.setItem("recap-ops", JSON.stringify(OPS));
 const exRobot = k => !!(ROBOT.ops[k] || {}).x;
+const connu = k => ROBOT.groupes.some(g => norm(g) === k);  // suivi par le robot, exclus compris
 const estExclu = g => { const k = norm(g); return OPS[k] ? OPS[k].x : exRobot(k); };
 const listeExclus = () => [...new Set([...Object.keys(ROBOT.ops), ...Object.keys(OPS)])].map(k => OPS[k] || ROBOT.ops[k]).filter(o => o.x)
   .sort((a, b) => a.nom.localeCompare(b.nom, "fr", { sensitivity: "base" }));
 // Un choix que le robot applique déjà n'a plus à être envoyé
-function purger() { for (const k in OPS) if (OPS[k].x === exRobot(k)) delete OPS[k]; saveOps(); }
+function purger() { for (const k in OPS) if (OPS[k].x === exRobot(k) && (!OPS[k].aj || connu(k))) delete OPS[k]; saveOps(); }
 let toastT = 0;
 function toast(txt, annuler) {
   const el = document.getElementById("toast"); clearTimeout(toastT);
@@ -163,7 +176,7 @@ function attente() {
   el.hidden = !L.length;
   if (!L.length) return;
   const envoye = L.every(o => o.s);
-  const corps = L.map(o => `- ${o.x ? "exclure" : "remettre"} : ${o.nom}`).join("\n") + "\n\nAppuie sur le bouton vert pour valider, puis reviens sur la page. Rien d'autre à faire.";
+  const corps = L.map(o => `- ${o.x ? "exclure" : o.aj ? "suivre" : "remettre"} : ${o.nom}${o.aj && o.id ? ` [${o.id}]` : ""}`).join("\n") + "\n\nAppuie sur le bouton vert pour valider, puis reviens sur la page. Rien d'autre à faire.";
   const url = `https://github.com/yuyu2109/veille-repress/issues/new?title=${encodeURIComponent("Groupes suivis : " + L.length + " changement(s)")}&body=${encodeURIComponent(corps)}`;
   el.innerHTML = `<span>${envoye ? "Ticket ouvert. Une fois validé, compte 1 à 2 min." : L.length + (L.length > 1 ? " changements" : " changement") + " à envoyer au robot"}</span>
     <a href="${esc(url)}" target="_blank" rel="noopener">${envoye ? "Rouvrir" : "Valider sur GitHub"}</a>`;
@@ -226,6 +239,111 @@ function renderPromos() {
     <div class="empty">Fnac, Cultura et Muziker bloquent les robots : leurs offres ne peuvent pas apparaître ici.</div>`;
 }
 
+// Recherche manuelle : suggestions Deezer, ticket GitHub « Recherche », puis lecture de recherche.json (recherche.py)
+const DEPOT = "https://github.com/yuyu2109/veille-repress/issues/new";
+const stocke = (c, v) => localStorage.setItem(c, JSON.stringify(v)), destocke = (c, d) => JSON.parse(localStorage.getItem(c) || d);
+let CH = [], COURS = destocke("recap-cherche", "null"), VUE_CH = null, SUGG = null, MIN_CH = 0;
+const FERMEES = destocke("recap-ch-fermees", "{}");  // résultats refermés : {artiste: heure de la recherche}
+const cleCh = r => (r.id || "") + "|" + norm(r.nom);
+const memeArtiste = (r, c) => c.id ? r.id === c.id : norm(r.demande) === norm(c.nom);
+const lienCh = a => `${DEPOT}?title=${encodeURIComponent("Recherche : " + a.nom)}&body=${encodeURIComponent(`- chercher : ${a.nom}${a.id ? ` [${a.id}]` : ""}\n\nAppuie sur le bouton vert pour lancer la recherche, puis reviens sur la page.`)}`;
+const boutonCh = (a, txt, cl = "go") => `<a class="${cl}" href="${esc(lienCh(a))}" target="_blank" rel="noopener" data-ch="${esc(JSON.stringify(a))}">${txt}</a>`;
+const statut = (nom, suivi) => { const k = norm(nom); return estExclu(nom) ? "exclu" : OPS[k] && OPS[k].aj ? "attente" : suivi || connu(k) ? "suivi" : ""; };
+
+// Deezer n'accepte pas fetch depuis une autre page, seulement une balise script (JSONP)
+let jp = 0;
+function deezer(q) {
+  return new Promise((ok, ko) => {
+    const cb = "dz" + ++jp, sc = document.createElement("script"), fin = f => v => { clearTimeout(t); window[cb] = () => {}; sc.remove(); f(v); };
+    const t = setTimeout(() => fin(ko)(), 6000);
+    window[cb] = fin(ok); sc.onerror = fin(ko);
+    sc.src = `https://api.deezer.com/search/artist?limit=6&output=jsonp&callback=${cb}&q=${encodeURIComponent(q)}`;
+    document.head.appendChild(sc);
+  });
+}
+let tq = 0;
+function suggerer(v) {
+  clearTimeout(tq);
+  if (v.length < 2) { SUGG = null; dessinerSugg(); return; }
+  tq = setTimeout(() => {
+    const vaut = () => (document.getElementById("chq") || { value: "" }).value.trim() === v;
+    deezer(v).then(r => (r.data || []).map(a => ({ nom: a.name.trim(), id: a.id, image: a.picture_medium, fans: a.nb_fan })), () => [])
+      .then(L => { if (vaut()) { SUGG = { q: v, L }; dessinerSugg(); } });
+  }, 300);
+}
+function dessinerSugg() {
+  const el = document.getElementById("sugg"); if (!el) return;
+  const mots = { suivi: " · déjà suivi", exclu: " · exclu", attente: " · ajout en attente" };
+  el.innerHTML = !SUGG ? "" : (SUGG.L.length ? SUGG.L : [{ nom: SUGG.q }]).map(a => `<li>${a.image ? `<img src="${esc(a.image)}" alt="">` : ""}
+    <div><b>${esc(a.nom)}</b><br><small>${a.id ? a.fans.toLocaleString("fr-FR") + " fans" + (mots[statut(a.nom)] || "") : "Introuvable sur Deezer, cherché tel quel"}</small></div>
+    ${boutonCh({ nom: a.nom, id: a.id }, "Chercher")}</li>`).join("");
+}
+function resultat(r) {
+  const st = statut(r.nom, r.suivi), fr = d => d ? d.split("-").reverse().join("/") : "", auj = new Date().toISOString().slice(0, 10);
+  const items = r.items.filter(i => !MASQ.has(i.url)), k = esc(cleCh(r));
+  const choix = st === "suivi" ? "<small>✓ Tu suis déjà cet artiste</small>" : st === "attente" ? "<small>✓ À valider avec la barre du bas</small>"
+    : `<button class="go" data-ajout="${k}">${st === "exclu" ? "Remettre dans mes artistes" : "➕ Suivre cet artiste"}</button>`;
+  return `<div class="fiche">${r.image ? `<img src="${esc(r.image)}" alt="">` : ""}<div><b>${esc(r.nom)}</b><br>
+      <small>Cherché le ${new Date(r.t).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</small></div>
+      ${choix}<button class="go non" data-fermer="${k}">${st ? "Fermer" : "Non merci"}</button></div>
+    <h2>💿 Vinyles en stock <small>${items.length}</small></h2>
+    ${items.length ? `<div class="grid">${items.map(card).join("")}</div>` : '<div class="empty">Aucun vinyle en stock dans les boutiques du robot en ce moment.</div>'}
+    ${r.masques ? `<div class="empty">${r.masques} vinyle(s) que tu as déjà ou qui sont dans ta liste d'envies, non affichés.</div>` : ""}
+    ${r.officielle ? `<div class="empty">Boutique officielle trouvée : <a href="https://${esc(r.officielle.h)}" target="_blank" rel="noopener" style="color:var(--acc)">${esc(r.officielle.h)}</a></div>` : ""}
+    ${r.erreurs.length ? `<div class="empty">Boutiques injoignables pendant la recherche : ${r.erreurs.map(s => esc(shopName(s))).join(", ")}</div>` : ""}
+    ${r.albums.length ? `<h2>🎵 Derniers albums et EP</h2>` + r.albums.map(x => `<a class="ann" href="${esc(x.url)}" target="_blank" rel="noopener">
+      ${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy">` : ""}<div><div class="t">${esc(x.t)}</div>
+      <div class="d">${x.type === "ep" ? "EP" : "Album"} · ${x.sortie > auj ? "sortie le" : "sorti le"} ${fr(x.sortie)}</div></div></a>`).join("") : ""}`;
+}
+function renderRecherche() {
+  const avant = document.getElementById("chq"), v = avant ? avant.value : "", actif = avant && document.activeElement === avant;
+  const L = CH.filter(r => FERMEES[cleCh(r)] !== r.t), r = L.find(x => cleCh(x) === VUE_CH) || (COURS ? null : L[0]);
+  const autres = L.filter(x => x !== r);
+  document.getElementById("main").innerHTML = `<h2>🔍 Chercher un artiste</h2>
+    <form id="chf"><input type="search" id="chq" placeholder="Nom de l'artiste…" aria-label="Nom de l'artiste" autocomplete="off"></form><ul class="art-l" id="sugg"></ul>
+    ${COURS ? `<div class="fiche"><div><b>${esc(COURS.nom)}</b><br><small>${COURS.lent ? "Toujours rien. Le ticket a bien été validé sur GitHub ?" : "Une fois le ticket validé sur GitHub, le résultat s'affiche ici en 1 à 2 min."}</small></div>
+      ${COURS.lent ? '<button class="go" data-revoir="1">Vérifier</button>' : ""}${boutonCh({ nom: COURS.nom, id: COURS.id }, "Rouvrir le ticket", "go non")}<button class="go non" data-abandon="1">Annuler</button></div>` : ""}
+    ${r ? resultat(r) : ""}
+    ${autres.length ? `<h2>Recherches récentes</h2><div class="views">${autres.map(x => `<button data-voir="${esc(cleCh(x))}">${esc(x.nom)}</button>`).join("")}</div>` : ""}`;
+  const q = document.getElementById("chq"); q.value = v; if (actif) q.focus();
+  dessinerSugg();
+}
+// L'API GitHub donne le résultat dès qu'il est enregistré ; la page en ligne, elle, a environ une minute de retard
+const lireCh = () => fetch("https://api.github.com/repos/yuyu2109/veille-repress/contents/docs/recherche.json", { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" } })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => lire("recherche.json"));
+function guetter() {
+  clearTimeout(MIN_CH);
+  if (!COURS || document.hidden) return;
+  if (Date.now() - COURS.vu > 4 * 60e3) { COURS.lent = 1; stocke("recap-cherche", COURS); if (VUE === "recherche") render(); return; }
+  lireCh().then(d => {
+    CH = d.recherches;
+    const r = COURS && CH.find(x => memeArtiste(x, COURS) && x.t !== COURS.avant);
+    if (r) { VUE_CH = cleCh(r); COURS = null; stocke("recap-cherche", null); if (VUE === "recherche") render(); else toast(`Recherche terminée : ${r.nom}`); }
+  }).catch(() => {}).finally(() => { clearTimeout(MIN_CH); MIN_CH = setTimeout(guetter, 10000); });
+}
+function lancer(a) {
+  const old = CH.find(x => memeArtiste(x, a));
+  COURS = { nom: a.nom, id: a.id, vu: Date.now(), avant: old ? old.t : 0 }; VUE_CH = null; SUGG = null;
+  stocke("recap-cherche", COURS); document.getElementById("chq").value = ""; render(); guetter();
+}
+const reprendre = () => { if (COURS) { COURS.vu = Date.now(); delete COURS.lent; if (VUE === "recherche") render(); guetter(); } };
+function clicRecherche(e) {
+  const b = e.target.closest("[data-ch],[data-ajout],[data-fermer],[data-voir],[data-abandon],[data-revoir]"); if (!b) return false;
+  const d = b.dataset, r = CH.find(x => cleCh(x) === (d.ajout || d.fermer));
+  if (d.ch) { const a = JSON.parse(d.ch); setTimeout(() => lancer(a), 100); }  // après l'ouverture du lien
+  else if (d.voir) { VUE_CH = d.voir; render(); scrollTo(0, 0); }
+  else if (d.fermer) { FERMEES[d.fermer] = r.t; stocke("recap-ch-fermees", FERMEES); VUE_CH = null; render(); }
+  else if (d.abandon) { COURS = null; stocke("recap-cherche", null); render(); }
+  else if (d.revoir) reprendre();
+  else if (estExclu(r.nom)) suivre(r.nom, false);
+  else {
+    const k = norm(r.nom);
+    OPS[k] = { nom: r.nom, x: false, aj: 1, id: r.id, t: Date.now() }; saveOps(); render();
+    toast(`${r.nom} : reste à valider en bas de la page.`, () => { delete OPS[k]; saveOps(); render(); document.getElementById("toast").hidden = true; });
+  }
+  return true;
+}
+
 function render() {
   attente();
   document.getElementById("npr").textContent = (offresVues().filter(o => !o.bienvenue).length + soldes().length) || "";
@@ -233,6 +351,7 @@ function render() {
   document.querySelector(".bar").hidden = VUE !== "recap";
   if (VUE === "promos") { renderPromos(); return; }
   if (VUE === "exclus") { renderExclus(); return; }
+  if (VUE === "recherche") { renderRecherche(); return; }
   const q = document.getElementById("q").value.trim().toLowerCase();
   const shop = document.getElementById("shop").value;
   const sort = document.getElementById("sort").value;
@@ -313,6 +432,7 @@ function fusion(r, e) {
 
 function sousTitre(d) {
   if (VUE === "exclus") return "Les groupes que tu ne veux plus suivre";
+  if (VUE === "recherche") return "Un artiste que tu ne suis pas encore, cherché dans toutes les boutiques du robot";
   if (VUE === "promos") return PROMOS.date ? `Bons plans relevés le ${PROMOS.date} dans ${PROMOS.boutiques - PROMOS.erreurs.length} boutiques` : "Les offres arriveront au prochain passage du robot";
   const items = d.items.filter(i => !estExclu(i.groupe)), n = NEWS.filter(i => !estExclu(i.groupe)).length;
   return `Récap du ${d.date} · ${items.length} vinyles en stock · ${n} nouveauté(s)` +
@@ -328,10 +448,12 @@ function montrer() {
 }
 const lire = f => fetch(f + "?" + Date.now()).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
 Promise.all([lire("data.json").catch(() => null), lire("favoris.json").catch(() => null), lire("exclus.json").catch(() => null),
-             lire("sorties.json").catch(() => []), lire("promos.json").catch(() => null), lire("nouveautes.json").catch(() => ({ items: [] }))]).then(([r, e, x, s, p, a]) => {
+             lire("sorties.json").catch(() => []), lire("promos.json").catch(() => null), lire("nouveautes.json").catch(() => ({ items: [] })),
+             lire("recherche.json").catch(() => ({ recherches: [] }))]).then(([r, e, x, s, p, a, c]) => {
   if (x) ROBOT = x;
   if (p) PROMOS = p;
   SORTIES = s;
+  CH = c.recherches;
   purger();
   if (!r && !e) { document.getElementById("sub").textContent = "Impossible de charger les données."; return; }
   DATA = fusion(r, e);
@@ -341,10 +463,11 @@ Promise.all([lire("data.json").catch(() => null), lire("favoris.json").catch(() 
     const o = document.createElement("option"); o.value = s; o.textContent = shopName(s); sel.appendChild(o);
   });
   document.getElementById("views").hidden = false;
-  montrer(); annoncer();
+  montrer(); annoncer(); reprendre();
 });
 // Retour sur la page après GitHub : on regarde si le robot a pris les choix en compte
 document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && DATA) reprendre();
   if (document.hidden || !Object.keys(OPS).length || !DATA) return;
   lire("exclus.json").then(x => { ROBOT = x; purger(); montrer(); }).catch(() => {});
 });
@@ -355,6 +478,7 @@ document.getElementById("views").addEventListener("click", e => {
 window.addEventListener("hashchange", () => { VUE = vueHash(); montrer(); });
 
 document.getElementById("main").addEventListener("click", e => {
+  if (clicRecherche(e)) return;
   const sv = e.target.closest("[data-suivre]");
   if (sv) { suivre(sv.dataset.g, sv.dataset.suivre === "0"); return; }
   const cd = e.target.closest("[data-code]");
@@ -365,11 +489,13 @@ document.getElementById("main").addEventListener("click", e => {
 });
 document.getElementById("main").addEventListener("submit", e => {
   e.preventDefault();
+  if (e.target.id === "chf") { document.getElementById("chq").blur(); return; }  // les suggestions sont déjà à l'écran
   const v = norm(document.getElementById("exq").value), g = ROBOT.groupes.find(x => norm(x) === v);
   if (g) suivre(g, true); else toast("Choisis un groupe dans la liste proposée.");
 });
 // Ancien lien #ecoute (page de la collection) : ouvre la liste avec le filtre
 if (location.hash === "#ecoute") { filters.add("ecoute"); document.querySelector('.chip[data-f="ecoute"]').classList.add("on"); }
+document.getElementById("main").addEventListener("input", e => { if (e.target.id === "chq") suggerer(e.target.value.trim()); });
 document.getElementById("q").addEventListener("input", render);
 document.getElementById("shop").addEventListener("change", render);
 document.getElementById("sort").addEventListener("change", render);

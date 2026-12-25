@@ -10,6 +10,9 @@ Robots GitHub Actions gratuits, avec notifications push sur l'appli **ntfy** (ca
 ## `exclus.yml` (à l'ouverture d'un ticket)
 - `exclus.py` : la page prépare un ticket « Groupes suivis » (exclure / remettre) ; celui du propriétaire du dépôt met à jour `docs/exclus.json`, appliqué par le récap, les annonces et `favoris.py`. La liste d'envies (`veille.py`) n'est pas concernée.
 
+## `recherche.yml` (à l'ouverture d'un ticket « Recherche »)
+- `recherche.py` : onglet « Chercher un artiste » (`#recherche`) de la page. Cherche un artiste comme s'il était suivi (toutes les boutiques du récap, boutique officielle, derniers albums Deezer) → `docs/recherche.json`, 8 dernières recherches. « Suivre cet artiste » passe par un ticket « Groupes suivis » (`- suivre : Nom [id Deezer]`) : `exclus.py` l'ajoute à `recap-groupes.json` (`groupes`, et `ajouts` = son id Deezer).
+
 ## `recap.yml` (9h17 Paris)
 - `sorties.py` : nouveaux albums/EP Deezer des groupes suivis et de tous les favoris Deezer (hors live/remix et albums déjà possédés) → section « Sorties annoncées » de la page.
 - `recap.py` : vinyles en stock des groupes de `recap-groupes.json` + favoris Deezer, dans les boutiques Shopify, EMP, WooCommerce, PrestaShop et Big Cartel, hors albums possédés ou précommandés.
@@ -31,4 +34,4 @@ Page web : https://yuyu2109.github.io/veille-repress/
 ## Fichiers
 - `watchlist.json` : `disques`, `discogs`, `boutiques` (Shopify), `woocommerce`, `prestashop`, `bigcartel`, `officiels` (badge Officiel).
 - `recap-groupes.json` : groupes suivis, envies et empreintes des albums possédés (régénéré par la tâche du samedi).
-- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `eclair-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `notifs-attente.jsonl`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `docs/exclus.json`, `docs/promos.json`, `docs/nouveautes.json`, `favoris-notif.json`.
+- Écrits par les robots, ne pas modifier : `state.json`, `discogs-etat.json`, `eclair-etat.json`, `recap-etat.json`, `sorties-etat.json`, `boutiques-statut.txt`, `notifs-attente.jsonl`, `docs/data.json`, `docs/sorties.json`, `docs/favoris.json`, `docs/exclus.json`, `docs/recherche.json`, `docs/promos.json`, `docs/nouveautes.json`, `favoris-notif.json`.

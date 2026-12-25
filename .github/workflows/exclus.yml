@@ -27,9 +27,9 @@ jobs:
           for i in 1 2 3 4 5; do
             git fetch -q origin main && git reset -q --hard origin/main
             python3 exclus.py
-            git add docs/exclus.json
+            git add docs/exclus.json recap-groupes.json recap-etat.json boutiques-groupes.json
             git diff --cached --quiet && exit 0
-            git commit -m "groupes exclus" -q && git push -q origin HEAD:main && exit 0
+            git commit -m "groupes suivis" -q && git push -q origin HEAD:main && exit 0
             sleep 4
           done
           echo "Sauvegarde impossible"; exit 1

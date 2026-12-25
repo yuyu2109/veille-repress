@@ -1,0 +1,36 @@
+name: Recherche manuelle d'un artiste
+# Le ticket reste ouvert exprès : si le robot le fermait, GitHub enverrait un mail à chaque fois
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+concurrency:
+  group: recherche-${{ github.event.issue.number }}
+jobs:
+  recherche:
+    # Dépôt public : seuls les tickets du propriétaire comptent
+    if: ${{ github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Recherche') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Chercher
+        env:
+          TICKET: ${{ github.event.issue.body }}
+          DISCOGS_TOKEN: ${{ secrets.DISCOGS_TOKEN }}
+        run: python3 recherche.py chercher /tmp/recherche.json
+      - name: Sauver
+        run: |
+          git config user.name "veille-bot"
+          git config user.email "veille-bot@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            python3 recherche.py sauver /tmp/recherche.json
+            git add docs/recherche.json
+            git commit -m "recherche manuelle" -q && git push -q origin HEAD:main && exit 0
+            sleep 4
+          done
+          echo "Sauvegarde impossible"; exit 1

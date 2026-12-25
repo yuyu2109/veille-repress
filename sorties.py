@@ -29,6 +29,9 @@ def artistes(cfg, etat):
     for g in cfg["groupes"]:
         if norm(g) in connus or norm(g) in map(norm, ajout.values()):
             continue
+        if g in cfg.get("ajouts", {}):  # ajouté depuis la recherche manuelle, id déjà choisi
+            ajout[str(cfg["ajouts"][g])] = g
+            continue
         r = get_json("https://api.deezer.com/search/artist?q=" + urllib.parse.quote(g)).get("data", [])
         hit = next((a for a in r if norm(a["name"]) == norm(g)), None)
         if hit:
