@@ -8,7 +8,7 @@ from exclus import exclus
 from eclair import vinyles_propres
 import jour
 from recap import (DEEZER_USER, LTD, NOT_ALBUM, album_hashes, core, currency, emp_artist, is_artist,
-                   is_colored, preciser_couleurs, prestashop, promo, same_album, woocommerce, AVANT)
+                   is_colored, noir_standard, preciser_couleurs, prestashop, promo, same_album, woocommerce, AVANT)
 
 PAGE = "docs/favoris.json"
 # Boutiques européennes seulement : ces groupes sont des idées, pas une veille complète
@@ -132,7 +132,7 @@ def main():
 
     # Standard (noir) seulement s'il n'existe aucune variante colorée du même album en stock
     colores = [v for v in found.values() if v["couleur"]]
-    items = [v for v in found.values() if v["couleur"] or not any(
+    items = [v for v in found.values() if v["couleur"] or not noir_standard(v["titre"]) or not any(
         o["groupe"] == v["groupe"] and same_album(o["core"], v["core"]) for o in colores)]
     # Boutique en panne : on garde ce qu'on y avait vu la dernière fois
     anciens = avant["items"] if avant else []

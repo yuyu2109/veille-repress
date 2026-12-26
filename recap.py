@@ -89,8 +89,18 @@ def core(artist, title):
     return {x for x in w if not COLOR.fullmatch(x)}
 
 
+# Mots qui font un autre disque : « The Link Alive » n'est pas « The Link »
+AUTRE_DISQUE = {"live", "alive", "instrumental", "instrumentals", "remix", "remixes", "remixed", "demos", "acoustic", "unplugged"}
+
+
+def noir_standard(titre):
+    """Seuls ces disques s'effacent devant une version colorée. Une édition limitée sans couleur reconnue
+    (« Exclusive – Limited to 500, Grecian Vinyl ») reste affichée."""
+    return not is_colored(titre) and (not LTD.search(titre) or bool(re.search(r"(?i)\b(black|noir)\b", titre)))
+
+
 def same_album(a, b):
-    if not a or not b:
+    if not a or not b or (a ^ b) & AUTRE_DISQUE:
         return False
     return len(a & b) / min(len(a), len(b)) >= 0.7
 
@@ -368,7 +378,7 @@ def main():
     preciser_couleurs(found.values(), set(shops) | set(propres))
 
     # Standard (noir) seulement s'il n'existe aucune variante colorée du même album en stock
-    for k in [k for k, v in found.items() if not v["couleur"]]:
+    for k in [k for k, v in found.items() if not v["couleur"] and noir_standard(v["titre"])]:
         v = found[k]
         if any(o["couleur"] and o["groupe"] == v["groupe"] and same_album(set(o["core"]), set(v["core"]))
                for o in found.values()):
