@@ -5,7 +5,7 @@ Usage : recherche.py chercher <résultat>   puis   recherche.py sauver <résulta
 import json, os, re, sys, time, urllib.error, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from veille import norm, get_json, bigcartel
-from recap import (LTD, AVANT, NOT_ALBUM, album_hashes, core, currency, emp_artist, is_colored, prestashop, same_album,
+from recap import (LTD, AVANT, NOT_ALBUM, album_hashes, core, currency, emp_artist, is_colored, preciser_couleurs, prestashop, same_album,
                    woocommerce)
 from favoris import HOMONYMES, shopify
 from sorties import IGNORE
@@ -131,8 +131,9 @@ def chercher(nom, dz=None):
                       "officiel": est_off or store in wl.get("officiels", []), "cle": cle}
         if url in AVANT:
             items[url]["avant"] = AVANT[url]
+    c = {u: core(nom, v["titre"]) for u, v in items.items()}  # avant d'ajouter les couleurs au titre
+    preciser_couleurs(items.values(), set(wl["boutiques"]) | ({off[0]} if off else set()))
     # Standard (noir) seulement s'il n'existe aucune variante colorée du même album en stock, comme le récap
-    c = {u: core(nom, v["titre"]) for u, v in items.items()}
     garde = [v for u, v in items.items() if v["couleur"] or
              not any(o["couleur"] and same_album(c[w], c[u]) for w, o in items.items())]
     garde.sort(key=lambda v: (-(v["couleur"] + (v["couleur"] and v["ltd"])), v["prix"] or 999))

@@ -52,6 +52,37 @@ def is_colored(title):
     return bool(COLOR.search(t))
 
 
+def preciser_couleurs(vinyles, boutiques):
+    """Boutiques Shopify : un titre sans couleur peut cacher des variantes colorées (« 12" » -> « Red Splatter »).
+    On lit la fiche de chaque disque cru noir ; s'il y a une couleur EN STOCK, elle passe dans le titre."""
+    from eclair import variantes  # ici : eclair.py importe ce module
+    pannes = {}
+    for v in vinyles:
+        store = v["url"].split("/")[2]
+        if v["couleur"] or store not in boutiques or "/products/" not in v["url"] or pannes.get(store, 0) >= 3:
+            continue
+        for essai in range(2):
+            try:
+                p = get_json(v["url"].split("?")[0] + ".js")
+                pannes[store] = 0
+            except Exception as e:
+                if not essai and getattr(e, "code", None) == 429:
+                    delai = e.headers.get("Retry-After", "")
+                    time.sleep(min(int(delai) if delai.isdigit() else 20, 60))
+                    continue
+                print("[ERREUR] variantes", v["url"], e)
+                pannes[store] = pannes.get(store, 0) + 1  # disque laissé en noir
+                break
+            dispo = {str(x["id"]) for x in p.get("variants", []) if x.get("available")}
+            bons = {cle for cle, *_ in variantes({**p, "product_type": p.get("type", "")})}
+            couleurs = [x["title"] for x in p.get("variants", []) if str(x["id"]) in dispo & bons and is_colored(x.get("title") or "")]
+            if couleurs:
+                v["couleur"] = True
+                v["titre"] += f" ({', '.join(couleurs)})"
+            break
+        time.sleep(0.4)
+
+
 def core(artist, title):
     """Mots qui identifient l'album (sans le groupe, le format ni la couleur)."""
     w = set(norm(title).split()) - set(norm(artist).split()) - FORMAT_WORDS
@@ -333,6 +364,8 @@ def main():
             found[k] = {"groupe": artist, "titre": name, "prix": price, "url": url,
                         "couleur": is_colored(name), "core": sorted(core(artist, name)), "possede": False,
                         "image": rest[0] if rest else "", "officiel": True}
+
+    preciser_couleurs(found.values(), set(shops) | set(propres))
 
     # Standard (noir) seulement s'il n'existe aucune variante colorée du même album en stock
     for k in [k for k, v in found.items() if not v["couleur"]]:

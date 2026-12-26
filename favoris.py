@@ -8,7 +8,7 @@ from exclus import exclus
 from eclair import vinyles_propres
 import jour
 from recap import (DEEZER_USER, LTD, NOT_ALBUM, album_hashes, core, currency, emp_artist, is_artist,
-                   is_colored, prestashop, promo, same_album, woocommerce, AVANT)
+                   is_colored, preciser_couleurs, prestashop, promo, same_album, woocommerce, AVANT)
 
 PAGE = "docs/favoris.json"
 # Boutiques européennes seulement : ces groupes sont des idées, pas une veille complète
@@ -127,6 +127,8 @@ def main():
                            "boutique": store, "url": p["url"], "image": p["image"], "couleur": couleur,
                            "ltd": bool(LTD.search(p["titre"])), "officiel": True, "core": core(artist, p["titre"])}
     pannes += [e.split(":")[0] for e in erreurs]
+
+    preciser_couleurs(found.values(), set(SHOPIFY) | {v["boutique"] for v in found.values() if v.get("officiel")})
 
     # Standard (noir) seulement s'il n'existe aucune variante colorée du même album en stock
     colores = [v for v in found.values() if v["couleur"]]
