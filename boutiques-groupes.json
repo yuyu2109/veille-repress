@@ -33,6 +33,10 @@
   "g": "Dreamwake",
   "type": "shopify"
  },
+ "eu.unprocessed.band": {
+  "g": "Unprocessed",
+  "type": "shopify"
+ },
  "fitforakingband.com": {
   "auto": "2026-12-22",
   "g": "Fit For A King",
@@ -128,6 +132,10 @@
  "store.systemofadown.com": {
   "auto": "2026-12-22",
   "g": "System of a Down",
+  "type": "shopify"
+ },
+ "unprocessed.band": {
+  "g": "Unprocessed",
   "type": "shopify"
  },
  "world.symlmusic.store": {
