@@ -1,3 +1,20 @@
 {
-"items": []
+"items": [
+{
+"groupe": "Parkway Drive",
+"titre": "Parkway Drive (Ire) 2xTransparent w/Red Wing Butterfly Vinyl",
+"prix": 44.9,
+"devise": "EUR",
+"boutique": "kingsroadmerch.eu",
+"url": "https://kingsroadmerch.eu/products/parkway-drive-ire-2xtransparent-w-red-wing-butterfly-vinyl?variant=54787671458115",
+"image": "https://cdn.shopify.com/s/files/1/0878/2521/9886/files/media_fb3ae890-09c5-4836-bdb3-5de8d0c45bf6.png?v=1788420915",
+"couleur": true,
+"ltd": false,
+"officiel": false,
+"retour": false,
+"cle": "kingsroadmerch.eu|54787671458115",
+"vu": "2026-12-28T12:55",
+"epuise": false
+}
+]
 }
