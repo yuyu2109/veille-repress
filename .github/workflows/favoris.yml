@@ -39,7 +39,10 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NOTIF_FILE: /tmp/notifs.jsonl
-        run: python3 favoris_notif.py
+        run: |
+          # recap.yml a pu notifier pendant cette recherche : on repart de sa dernière mémoire
+          git fetch -q origin main && git checkout -q origin/main -- favoris-notif.json
+          python3 favoris_notif.py
       - name: Sauver
         if: ${{ steps.recherche.outcome == 'success' }}
         run: |

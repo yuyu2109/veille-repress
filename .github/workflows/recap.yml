@@ -40,7 +40,10 @@ jobs:
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           NOTIF_FILE: /tmp/notifs.jsonl
-        run: python3 favoris_notif.py
+        run: |
+          # favoris.yml a pu finir pendant ce récap : sans sa dernière version, on oublierait ce qu'il a déjà notifié
+          git fetch -q origin main && git checkout -q origin/main -- docs/favoris.json favoris-notif.json
+          python3 favoris_notif.py
       - name: Sauver le récap
         run: |
           git config user.name "veille-bot"
