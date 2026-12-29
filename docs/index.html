@@ -138,7 +138,7 @@ const SHOPS = {
   "europe.unfdstore.com": "UNFD Europe", "solidstaterecords.store": "Solid State", "shop.nuclearblast.com": "Nuclear Blast",
   "shop.revolvermag.com": "Revolver (US)", "armadamerch.com": "Armada (US)", "emp": "EMP", "www.indiemerchstore.com": "Indie Merch Store (US)", "www.bigoutrecords.com": "Bigout Records (FR)", "musicfearsatan.com": "Music Fears Satan (FR)", "pelagic-records.com": "Pelagic Records (DE)", "www.ciel-rouge.fr": "Ciel Rouge (Dijon)",
   "architectsofficial.com": "Architects (officiel)", "lornashoreband.com": "Lorna Shore (officiel)",
-  "store.loudwire.com": "Loudwire (US)", "shop.season-of-mist.com": "Season of Mist", "abvblw.bigcartel.com": "Above, Below (officiel)"
+  "store.loudwire.com": "Loudwire (US)", "www.merchbucket.com": "Merchbucket (US)", "shop.season-of-mist.com": "Season of Mist", "abvblw.bigcartel.com": "Above, Below (officiel)"
 };
 const shopName = s => SHOPS[s] || s;
 const filters = new Set();
@@ -200,6 +200,7 @@ function card(it) {
   if (it.vu) b.push(`<span class="b new">${it.envie ? "Ta liste d'envies" : it.retour ? "De retour" : "Nouveau"} · ${it.vu.slice(11).replace(":", "h")}</span>`);
   else if (it.nouveau) b.push('<span class="b new">Nouveau</span>');
   if (it.epuise) b.push('<span class="b own">Déjà épuisé</span>');
+  if (it.precommande) b.push('<span class="b own">Album précommandé</span>');
   if (it.ltd) b.push('<span class="b ltd">Limité</span>');
   if (it.officiel) b.push('<span class="b off">Officiel</span>');
   const img = it.image ? `style="background-image:url('${esc(it.image)}')"` : "";

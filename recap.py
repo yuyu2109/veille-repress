@@ -13,10 +13,11 @@ LTD = re.compile(r"\bltd\b|limited|limitée|exclusive|numbered|only \d+", re.I)
 PAGE_URL = "https://yuyu2109.github.io/veille-repress/"
 COLOR = re.compile(r"colou?r|splatter|marbl|clear|transparent|translucent|galaxy|picture|pearl|smoke|swirl|split|"
                    r"cloudy|neon|glow|coke bottle|half|ripple|melt|eco mix|sunrise|liquid|"
-                   r"red|blue|green|yellow|orange|pink|purple|violet|white|silver|gold|bone|cream|teal|turquoise|grey|gray", re.I)
+                   r"(?:\b|\dx|ever)(?:red|blue|green|yellow|orange|pink|purple|violet|white|silver|gold|bone|cream|teal|turquoise|grey|gray)(?:ish|en|er|sicle)?\b", re.I)  # mots entiers : « Greyview » n'est pas gris
 FORMAT_WORDS = set("vinyl vinyle lp 2lp 2xlp 2x 12 inch 7 10 ltd limited edition colored coloured black standard "
                    "deluxe exclusive version the a of and w with".split())
 
+ATTENTE_VUE = "_attente"  # repère dans recap-etat.json
 DEEZER_USER = 6495186921  # profil Deezer public de Romain
 REPO = os.environ.get("GITHUB_REPOSITORY", "yuyu2109/veille-repress")
 NOT_ALBUM = re.compile(r"\b(shirt|tee|hoodie|cd|cassette|tape|poster|patch|beanie|bundle|slipmat|hat|cap|zip|longsleeve|sweat|decal|banner|slip mat|turntable|keychain|tote|figure|(?<!\+ )(?:auto-?collant|sticker)s?)\b", re.I)
@@ -143,7 +144,7 @@ def write_page(found, new, gone, errors, exclus_albums):
         items.append({"groupe": v["groupe"], "titre": v["titre"], "prix": prix, "devise": currency(store),
                       "boutique": store, "url": v["url"], "image": v.get("image", ""),
                       "couleur": v["couleur"], "ltd": bool(LTD.search(v["titre"])), "nouveau": k in new,
-                      "possede": v["possede"], "officiel": v.get("officiel", False)})
+                      "possede": v["possede"], "precommande": v.get("precommande", False), "officiel": v.get("officiel", False)})
         if v["url"] in AVANT:
             items[-1]["avant"] = AVANT[v["url"]]
     # Nouveautés des passages précédents gardées toute la journée, sauf album acheté ou ajouté aux envies depuis
@@ -265,7 +266,9 @@ def main():
     cfg = json.load(open("recap-groupes.json", encoding="utf-8"))
     wl = json.load(open("watchlist.json", encoding="utf-8"))
     shops, officiels = wl["boutiques"], set(wl.get("officiels", []))
-    deja, envies = set(cfg["deja"]), set(cfg["envies"])
+    # « attente » : albums précommandés, pas encore reçus ; leurs éditions limitées ou colorées restent visibles
+    attente = set(cfg.get("attente", []))
+    deja, envies = set(cfg["deja"]) - attente, set(cfg["envies"])
     groupes = groupes_suivis(cfg)
     old = json.load(open("recap-etat.json")) if os.path.exists("recap-etat.json") else None
     found, errors = {}, []
@@ -299,7 +302,7 @@ def main():
                 if hs & envies:
                     continue
                 if hs & deja:
-                    continue  # album déjà possédé ou précommandé, quelle que soit la variante
+                    continue  # album déjà possédé, quelle que soit la variante
                 promo(f"https://{store}/products/{handle}", p.get("price_min") or p.get("price"), p.get("compare_at_price_min"))
                 found[f"{store}|{handle}"] = {"groupe": artist, "titre": t, "prix": p.get("price"),
                                               "url": f"https://{store}/products/{handle}",
@@ -377,6 +380,13 @@ def main():
 
     preciser_couleurs(found.values(), set(shops) | set(propres))
 
+    for k, v in list(found.items()):
+        album = v["titre"].split(" – ")[0] if k.startswith("emp|") else None
+        if album_hashes(v["groupe"], v["titre"], album=album) & attente:
+            v["precommande"] = True
+            if not v["couleur"] and not LTD.search(v["titre"]):
+                del found[k]
+
     # Standard (noir) seulement s'il n'existe aucune variante colorée du même album en stock
     for k in [k for k, v in found.items() if not v["couleur"] and noir_standard(v["titre"])]:
         v = found[k]
@@ -385,9 +395,11 @@ def main():
             del found[k]
 
     new = [k for k in found if old is not None and k not in old]
-    gone = sorted(k for k in (old or []) if k not in found)
+    if ATTENTE_VUE not in (old or []):  # 1er passage avec cette règle : les éditions déjà en vente ne sont pas des nouveautés
+        new = [k for k in new if not found[k].get("precommande")]
+    gone = sorted(k for k in (old or []) if k not in found and k != ATTENTE_VUE)
     write_page(found, new, gone, errors, deja | envies)
-    json.dump(sorted(found), open("recap-etat.json", "w"), indent=0)
+    json.dump(sorted([*found, ATTENTE_VUE]), open("recap-etat.json", "w"), indent=0)
 
     link = PAGE_URL
     if old is None:
