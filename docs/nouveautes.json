@@ -1,6 +1,36 @@
 {
 "items": [
 {
+"groupe": "Invent Animate",
+"titre": "Invent Animate - \"Stillworld\" Solace Variant",
+"prix": 24.99,
+"devise": "USD",
+"boutique": "www.merchbucket.com",
+"url": "https://www.merchbucket.com/products/invent-animate-stillworld-vinyl-solace-variant?variant=40159182782573",
+"image": "",
+"couleur": false,
+"ltd": false,
+"envie": true,
+"cle": "envie:www.merchbucket.com|invent-animate-stillworld-vinyl-solace-variant|40159182782573",
+"vu": "2026-12-29T10:20",
+"epuise": false
+},
+{
+"groupe": "Invent Animate",
+"titre": "Invent Animate - \"Stillworld\" Vinyl + CD Bundle (Solace Variant)",
+"prix": 29.99,
+"devise": "USD",
+"boutique": "www.merchbucket.com",
+"url": "https://www.merchbucket.com/products/invent-animate-stillworld-vinyl-cd-bundle-solace-variant?variant=40159154077805",
+"image": "",
+"couleur": false,
+"ltd": false,
+"envie": true,
+"cle": "envie:www.merchbucket.com|invent-animate-stillworld-vinyl-cd-bundle-solace-variant|40159154077805",
+"vu": "2026-12-29T10:20",
+"epuise": false
+},
+{
 "groupe": "Gojira",
 "titre": "Gojira - From Mars To Sirius - DOUBLE LP GATEFOLD",
 "prix": 41.99,
