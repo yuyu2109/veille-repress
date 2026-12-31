@@ -82,21 +82,21 @@
 "boutique": "emp",
 "url": "https://www.emp-online.fr/",
 "depuis": "2026-12-27",
-"vu": "2026-12-30"
+"vu": "2026-12-31"
 },
 {
 "t": "Profite de 15 % de réduction SUPPLÉMENTAIRE*",
 "boutique": "emp",
 "url": "https://www.emp-online.fr/",
 "depuis": "2026-12-27",
-"vu": "2026-12-30"
+"vu": "2026-12-31"
 },
 {
 "t": "Livraison Offerte",
 "boutique": "emp",
 "url": "https://www.emp-online.fr/",
 "depuis": "2026-12-25",
-"vu": "2026-12-30"
+"vu": "2026-12-31"
 },
 {
 "t": "Abonne-toi à la newsletter pour profiter de réductions cool et d’actualités exclusives, et reçois 15 % de remise sur ta prochaine commande !",
@@ -104,7 +104,7 @@
 "boutique": "emp",
 "url": "https://www.emp-online.fr/",
 "depuis": "2026-12-23",
-"vu": "2026-12-30"
+"vu": "2026-12-31"
 },
 {
 "t": "FRAIS DE PORT OFFERTS / FREE SHIPPING : France > 110€ | Belgium, Luxembourg > 140€ | Netherlands, Spain, Germany > 165€.",
@@ -153,14 +153,6 @@
 "groupe": "Manchester Orchestra"
 },
 {
-"t": "END-OF-YEAR SALE: 50% OFF SELECT ITEMS THROUGH DEC 31.",
-"boutique": "www.parkwaydriverock.com",
-"url": "https://www.parkwaydriverock.com/",
-"depuis": "2026-12-28",
-"vu": "2026-12-31",
-"groupe": "Parkway Drive"
-},
-{
 "t": "Get 10% off your first order!",
 "bienvenue": true,
 "boutique": "www.parkwaydriverock.com",
@@ -170,8 +162,5 @@
 "groupe": "Parkway Drive"
 }
 ],
-"erreurs": [
-"emp",
-"www.ciel-rouge.fr"
-]
+"erreurs": []
 }
