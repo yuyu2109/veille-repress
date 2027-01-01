@@ -148,14 +148,23 @@ def main():
     first_run = not state
     renvoyer()
     seen, alerts, errors = {}, [], []
+    from frein import Frein
+    frein = Frein()
+    # Une moitié de la liste d'envies par passage : chaque disque est contrôlé toutes les 10 min, avec deux fois moins de requêtes
+    disques = cfg["disques"] if first_run else cfg["disques"][int(time.time() // 300) % 2::2]
 
     for store in cfg["boutiques"]:
-        for d in cfg["disques"]:
+        if frein.stop:
+            errors.append(f"{store}: non lue, {frein.raison}")
+            continue
+        for d in disques:
             try:
                 prods = search(store, " ".join([d["groupe"], d["titre"], *d.get("mots", [])]))
             except Exception as e:
                 errors.append(f"{store}: {e}")
+                frein.erreur(e)
                 break  # boutique injoignable : on passe à la suivante
+            frein.lue()
             for p in prods:
                 if not matches(p, d):
                     continue
@@ -174,6 +183,8 @@ def main():
                         price = v.get("price", 0) / 100
                         alerts.append((name, store, price, f"https://{store}/products/{handle}?variant={v['id']}", key, d["groupe"]))
             time.sleep(0.5)
+
+    frein.fin(notify)
 
     officiels = [(s, g, bigcartel) for s, g in cfg.get("bigcartel", {}).items()]
     for store, groupe, lire in officiels:

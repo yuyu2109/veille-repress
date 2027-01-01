@@ -2,17 +2,18 @@
 en vente ou de revenir en stock, même hors liste d'envies. Une seule requête par boutique Shopify : ses 250 derniers
 produits. Anciens favoris Deezer : seulement les éditions limitées ou colorées."""
 import gzip, json, os, time, urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from veille import bigcartel, norm, notify, UA, est_vinyle
 from boutiques import actives
 import jour
+from frein import Frein
 from exclus import exclus
 from recap import LTD, NOT_ALBUM, album_hashes, currency, is_artist, is_colored, promo
 
 ETAT = "eclair-etat.json"  # {boutique: {variante: 1 en stock / 0 épuisée}}, tous groupes confondus
 AGE_MAX = 180  # jours : au-delà, un produit « nouveau » est un vieux produit remis en ligne (Impericon)
 MAX_ALERTES = 5  # par passage ; le reste est regroupé
+PAUSE = 1  # seconde entre deux boutiques
 PAR_PASSAGE = 12  # boutiques de groupes lues à chaque passage, à tour de rôle (Shopify limite le total)
 
 
@@ -30,13 +31,25 @@ def cartel(store):
             for cle, nom, dispo, prix, url, img in bigcartel(store)]
 
 
-def lire(boutique):
-    store, genre = boutique
-    try:
-        return store, cartel(store) if genre == "bigcartel" else derniers(store)
-    except Exception as e:
-        print("[ERREUR]", store, e)
-        return store, None
+def lire(boutiques, frein):
+    """Les boutiques l'une après l'autre (Shopify n'aime pas les requêtes en parallèle) -> [(boutique, produits ou None)]."""
+    lus = []
+    for store, genre in boutiques:
+        shopify = genre != "bigcartel"
+        if shopify and frein.stop:
+            lus.append((store, None))
+            continue
+        try:
+            lus.append((store, derniers(store) if shopify else cartel(store)))
+            if shopify:
+                frein.lue()
+        except Exception as e:
+            print("[ERREUR]", store, e)
+            lus.append((store, None))
+            if shopify:
+                frein.erreur(e)
+        time.sleep(PAUSE)
+    return lus
 
 
 def variantes(p):
@@ -116,8 +129,9 @@ def main():
     n = max(1, -(-len(tour) // PAR_PASSAGE))
     boutiques = [(h, "shopify") for h in wl["boutiques"]] + [(h, propres[h]["type"]) for h in tour[int(time.time() // 300) % n::n]]
     etat = json.load(open(ETAT, encoding="utf-8")) if os.path.exists(ETAT) else {}
-    with ThreadPoolExecutor(4) as ex:
-        lus = list(ex.map(lire, boutiques))
+    frein = Frein()
+    lus = lire(boutiques, frein)
+    frein.fin(notify)
     alertes = []
     for store, produits in lus:
         if produits:
