@@ -1,5 +1,14 @@
 [
  {
+  "date": "2027-01-01",
+  "a": "ilen",
+  "t": "The Blooming Stone",
+  "type": "album",
+  "sortie": "2027-01-01",
+  "url": "https://www.deezer.com/album/1165785612",
+  "image": "https://cdn-images.dzcdn.net/images/cover/bd049d037900aca8627b31a4794ff460/250x250-000000-80-0-0.jpg"
+ },
+ {
   "date": "2026-12-24",
   "a": "Still Stayer",
   "t": "NO BRAKES",
