@@ -156,6 +156,15 @@ def write_page(found, new, gone, errors, exclus_albums):
     json.dump(data, open("docs/data.json", "w", encoding="utf-8"), ensure_ascii=False)
 
 
+def gardes(old, found, errors):
+    """Disques connus des boutiques en erreur à ce passage : gardés en mémoire, sinon tout leur stock
+    repasse en « nouveautés » à leur retour (02/01/2027, après le blocage Shopify)."""
+    muets = {e.split(":")[0] for e in errors}
+    if "emp-online.fr" in muets:
+        muets.add("emp")  # clés EMP : « emp|… »
+    return [k for k in (old or []) if k != ATTENTE_VUE and k not in found and k.split("|")[0] in muets]
+
+
 def is_artist(prod, artist):
     a = norm(artist)
     if norm(prod.get("vendor", "")) == a:
@@ -397,9 +406,10 @@ def main():
     new = [k for k in found if old is not None and k not in old]
     if ATTENTE_VUE not in (old or []):  # 1er passage avec cette règle : les éditions déjà en vente ne sont pas des nouveautés
         new = [k for k in new if not found[k].get("precommande")]
-    gone = sorted(k for k in (old or []) if k not in found and k != ATTENTE_VUE)
+    muettes = gardes(old, found, errors)
+    gone = sorted(k for k in (old or []) if k not in found and k not in muettes and k != ATTENTE_VUE)
     write_page(found, new, gone, errors, deja | envies)
-    json.dump(sorted([*found, ATTENTE_VUE]), open("recap-etat.json", "w"), indent=0)
+    json.dump(sorted([*found, *muettes, ATTENTE_VUE]), open("recap-etat.json", "w"), indent=0)
 
     link = PAGE_URL
     if old is None:
